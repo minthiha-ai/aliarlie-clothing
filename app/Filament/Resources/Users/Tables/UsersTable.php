@@ -22,6 +22,10 @@ class UsersTable
                     ->label('Email address')
                     ->searchable()
                     ->sortable(),
+                IconColumn::make('is_admin')
+                    ->label('Admin')
+                    ->boolean()
+                    ->sortable(),
                 TextColumn::make('email_verified_at')
                     ->dateTime()
                     ->sortable()

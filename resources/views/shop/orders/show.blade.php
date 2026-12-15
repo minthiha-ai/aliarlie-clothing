@@ -108,10 +108,20 @@
                 <span class="text-muted">Payment</span>
                 <span class="text-uppercase">{{ $order->payment_method ?? 'N/A' }}</span>
               </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Delivery</span>
+                <span>MMK {{ number_format($order->delivery_fees, 2) }}</span>
+              </div>
+              @if ($order->notes)
+                <div class="mt-3">
+                  <span class="text-muted d-block mb-1">Order notes</span>
+                  <p class="mb-0" style="white-space: pre-line;">{{ $order->notes }}</p>
+                </div>
+              @endif
               @if ($order->payment_proof_photo)
                 <div class="mt-3">
                   <span class="text-muted d-block mb-2">Payment proof</span>
-                  <img class="img-fluid rounded" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->payment_proof_photo) }}" alt="Payment proof">
+                  <img class="img-fluid rounded" src="{{ $order->paymentProofUrl() }}" alt="Payment proof">
                 </div>
               @endif
             </div>

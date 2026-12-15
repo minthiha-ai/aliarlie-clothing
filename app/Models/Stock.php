@@ -26,17 +26,10 @@ class Stock extends Model
 
     protected static function booted(): void
     {
-        static::saved(function (Stock $stock): void {
-            $variant = $stock->productVariant;
-            if ($variant) {
-                $variant->update(['is_active' => $stock->quantity > 0]);
-                $variant->product?->recalculateInstock();
-            }
-        });
-
-        static::deleted(function (Stock $stock): void {
-            $stock->productVariant?->product?->recalculateInstock();
-        });
+        // "updated" rather than "saved": increment() and decrement() never fire "saved".
+        static::created(fn (Stock $stock) => $stock->productVariant?->product?->recalculateInstock());
+        static::updated(fn (Stock $stock) => $stock->productVariant?->product?->recalculateInstock());
+        static::deleted(fn (Stock $stock) => $stock->productVariant?->product?->recalculateInstock());
     }
 
     public function productVariant(): BelongsTo

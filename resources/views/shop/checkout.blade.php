@@ -440,15 +440,21 @@
         return 'MMK ' + parseFloat(n).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
       }
 
-      function updateOrderSummary(deliveryFees) {
-        deliveryFees = deliveryFees || 0;
+      // Null means the shop has not set a fee for the chosen township yet.
+      function feeFrom(opt) {
+        if (!opt || !opt.value) return 0;
+        return opt.dataset.deliveryFees === '' ? null : parseFloat(opt.dataset.deliveryFees);
+      }
+
+      function updateOrderSummary(fee) {
+        var deliveryFees = fee || 0;
         var total = subtotal + deliveryFees;
         var deliveryRow = document.querySelector('.js-delivery-row');
         var deliveryCell = document.getElementById('checkout-delivery');
         var totalEl = document.getElementById('checkout-total');
         var placeOrderAmount = document.getElementById('place-order-amount');
         if (deliveryRow && deliveryCell) {
-          deliveryCell.textContent = formatMoney(deliveryFees);
+          deliveryCell.textContent = fee === null ? 'To be confirmed' : formatMoney(deliveryFees);
         }
         if (totalEl) totalEl.textContent = formatMoney(total);
         if (placeOrderAmount) placeOrderAmount.textContent = total.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
@@ -471,8 +477,8 @@
           list.forEach(function (t) {
             var opt = document.createElement('option');
             opt.value = t.id;
-            opt.textContent = t.name + ' — MMK ' + (parseFloat(t.delivery_fees) || 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-            opt.dataset.deliveryFees = t.delivery_fees;
+            opt.textContent = t.name + ' — ' + (t.delivery_fees === null ? 'fee to be confirmed' : formatMoney(t.delivery_fees));
+            opt.dataset.deliveryFees = t.delivery_fees === null ? '' : t.delivery_fees;
             if (selectedTownshipId && String(t.id) === String(selectedTownshipId)) opt.selected = true;
             townshipSelect.appendChild(opt);
           });
@@ -481,13 +487,13 @@
             var $ts = window.jQuery(townshipSelect);
             $ts.off('change.select2summary select2:select.select2summary').on('change.select2summary select2:select.select2summary', function () {
               var opt = townshipSelect.options[townshipSelect.selectedIndex];
-              updateOrderSummary(opt && opt.dataset.deliveryFees ? parseFloat(opt.dataset.deliveryFees) : 0);
+              updateOrderSummary(feeFrom(opt));
             });
             $ts.select2({ width: '100%', placeholder: 'Select delivery option', allowClear: true, theme: 'bootstrap-5' });
             townshipSelect._select2 = true;
           }
           var sel = townshipSelect.options[townshipSelect.selectedIndex];
-          updateOrderSummary(sel && sel.dataset.deliveryFees ? parseFloat(sel.dataset.deliveryFees) : 0);
+          updateOrderSummary(feeFrom(sel));
           return;
         }
         fetch(townshipsUrl + '?state_region_id=' + encodeURIComponent(stateRegionId), {
@@ -499,8 +505,8 @@
             list.forEach(function (t) {
               var opt = document.createElement('option');
               opt.value = t.id;
-              opt.textContent = t.name + ' — MMK ' + (parseFloat(t.delivery_fees) || 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-              opt.dataset.deliveryFees = t.delivery_fees;
+              opt.textContent = t.name + ' — ' + (t.delivery_fees === null ? 'fee to be confirmed' : formatMoney(t.delivery_fees));
+              opt.dataset.deliveryFees = t.delivery_fees === null ? '' : t.delivery_fees;
               if (selectedTownshipId && String(t.id) === String(selectedTownshipId)) opt.selected = true;
               townshipSelect.appendChild(opt);
             });
@@ -509,13 +515,13 @@
               var $ts = window.jQuery(townshipSelect);
               $ts.off('change.select2summary select2:select.select2summary').on('change.select2summary select2:select.select2summary', function () {
                 var opt = townshipSelect.options[townshipSelect.selectedIndex];
-                updateOrderSummary(opt && opt.dataset.deliveryFees ? parseFloat(opt.dataset.deliveryFees) : 0);
+                updateOrderSummary(feeFrom(opt));
               });
               $ts.select2({ width: '100%', placeholder: 'Select delivery option', allowClear: true, theme: 'bootstrap-5' });
               townshipSelect._select2 = true;
             }
             var sel = townshipSelect.options[townshipSelect.selectedIndex];
-            updateOrderSummary(sel && sel.dataset.deliveryFees ? parseFloat(sel.dataset.deliveryFees) : 0);
+            updateOrderSummary(feeFrom(sel));
           })
           .catch(function () {
             townshipSelect.disabled = false;

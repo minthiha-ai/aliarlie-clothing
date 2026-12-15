@@ -7,7 +7,7 @@ return [
     | Disposable email domains
     |--------------------------------------------------------------------------
     |
-    | Contact form submissions from these domains are rejected to reduce spam.
+    | Contact messages and customer accounts using these domains are rejected.
     | Add more domains as needed; use lowercase.
     |
     */

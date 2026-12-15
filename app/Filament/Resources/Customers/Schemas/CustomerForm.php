@@ -68,7 +68,7 @@ class CustomerForm
                             ->password()
                             ->revealable()
                             ->helperText('Leave blank to keep the current password.')
-                            ->dehydrated(fn($state) => filled($state)),
+                            ->dehydrated(fn ($state) => filled($state)),
                     ])
                     ->columnSpanFull(),
             ]);

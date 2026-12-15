@@ -62,11 +62,12 @@ class Product extends Model
 
     /**
      * Recalculate instock from variant stock quantities.
-     * Product is in stock if at least one variant has stock quantity > 0.
+     * Product is in stock if at least one active variant has stock quantity > 0.
      */
     public function recalculateInstock(): void
     {
         $hasStock = $this->variants()
+            ->where('is_active', true)
             ->whereHas('stock', fn ($q) => $q->where('quantity', '>', 0))
             ->exists();
 

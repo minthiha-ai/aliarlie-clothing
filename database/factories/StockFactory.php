@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\ProductVariant;
+use App\Models\Stock;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Stock>
+ * @extends Factory<Stock>
  */
 class StockFactory extends Factory
 {

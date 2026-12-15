@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateCustomerSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(append: [AuthenticateCustomerSession::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (TokenMismatchException $e, $request) {
@@ -37,6 +38,12 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->route('contact')
                     ->withInput($request->except('_token'))
                     ->with('error', "You've sent too many messages. Please wait a minute before trying again.");
+            }
+
+            if ($request->routeIs('shop.account.login', 'shop.account.register', 'shop.auth.google.*')) {
+                return redirect()
+                    ->route('shop.account')
+                    ->with('error', 'Too many attempts. Please wait a minute and try again.');
             }
 
             return null;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class CheckoutRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -50,7 +51,10 @@ class CheckoutRequest extends FormRequest
             'shipping_country' => ['nullable', 'string', 'max:100'],
             'order_notes' => ['nullable', 'string', 'max:2000'],
             'payment_method' => ['required', 'in:cod,online_payment'],
-            'payment_id' => ['required_if:payment_method,online_payment', 'nullable', 'integer', 'exists:payments,id'],
+            'payment_id' => [
+                'required_if:payment_method,online_payment', 'nullable', 'integer',
+                Rule::exists('payments', 'id')->where('status', 'active')->where('payment_type', 'online_payment'),
+            ],
             'payment_proof_photo' => ['required_if:payment_method,online_payment', 'nullable', 'image', 'max:2048'],
         ];
     }

@@ -13,8 +13,8 @@ use Illuminate\Notifications\Notifiable;
 class Customer extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory;
-    use Notifiable;
     use MustVerifyEmailTrait;
+    use Notifiable;
 
     protected $fillable = [
         'name',
@@ -25,6 +25,11 @@ class Customer extends Authenticatable implements MustVerifyEmail
         'status',
         'google_id',
         'google_avatar',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
     ];
 
     protected function casts(): array
@@ -52,6 +57,6 @@ class Customer extends Authenticatable implements MustVerifyEmail
 
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify(new CustomerVerifyEmail());
+        $this->notify(new CustomerVerifyEmail);
     }
 }

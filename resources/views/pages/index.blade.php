@@ -140,14 +140,6 @@
                 <img src="{{ $image ? \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) : asset('assets/img/shop/d1-1.jpg') }}" alt="{{ $product->name }}">
                 <span class="thumb-overlay"></span>
               </a>
-              {{-- <div class="product-action">
-                <a class="action-quick-view ht-tooltip" data-tippy-content="Quick View" href="javascript:void(0);" title="Wishlist">
-                  <i class="lastudioicon-search-zoom-in"></i>
-                </a>
-                <a class="action-compare ht-tooltip" data-tippy-content="Add to compare" href="{{ route('shop.compare') }}" title="Add to compare">
-                  <i class="lastudioicon-compare"></i>
-                </a>
-              </div> --}}
             </div>
             <div class="product-info">
               <div class="content-inner">
@@ -160,9 +152,6 @@
                 </div>
               </div>
               <div class="product-info-action">
-                {{-- <a class="action-wishlist ht-tooltip" data-tippy-content="Add to wishlist" href="{{ route('shop.wishlist') }}" title="Add to wishlist">
-                  <i class="lastudioicon-heart-2"></i>
-                </a> --}}
                 <button
                   class="action-cart ht-tooltip js-add-to-cart"
                   data-tippy-content="Add to cart"

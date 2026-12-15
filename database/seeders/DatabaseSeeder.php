@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin',
             'email' => 'admin@gmail.com',
             'password' => Hash::make('password'),
+            'is_admin' => true,
         ]);
 
         Banner::factory()->count(4)->create();

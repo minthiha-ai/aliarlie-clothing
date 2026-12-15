@@ -1,7 +1,5 @@
 @php
-    $url = $record && $record->payment_proof_photo
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->payment_proof_photo)
-        : null;
+    $url = $record?->paymentProofUrl();
 @endphp
 @if ($url)
     <div class="fi-fo-field-wrp">

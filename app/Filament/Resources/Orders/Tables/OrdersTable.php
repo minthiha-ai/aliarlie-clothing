@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Tables;
 
+use App\Models\Order;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -9,7 +10,6 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Storage;
 
 class OrdersTable
 {
@@ -51,10 +51,11 @@ class OrdersTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 ImageColumn::make('payment_proof_photo')
                     ->label('Proof')
-                    ->disk('public')
+                    ->disk(Order::PROOF_DISK)
+                    ->visibility('private')
                     ->square()
                     ->size(48)
-                    ->url(fn (?string $state): ?string => $state ? Storage::disk('public')->url($state) : null)
+                    ->url(fn (Order $record): ?string => $record->paymentProofUrl())
                     ->openUrlInNewTab()
                     ->extraImgAttributes(['loading' => 'lazy']),
                 TextColumn::make('created_at')

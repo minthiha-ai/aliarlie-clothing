@@ -68,13 +68,6 @@ class VariantsRelationManager extends RelationManager
                             ->minValue(0)
                             ->default(0)
                             ->label('Available Quantity'),
-
-                        TextInput::make('reserved')
-                            ->numeric()
-                            ->disabled()
-                            ->dehydrated(false)
-                            ->default(0)
-                            ->label('Reserved'),
                     ])
                     ->columns(2),
             ]);

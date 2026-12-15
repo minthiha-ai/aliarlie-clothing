@@ -2,16 +2,12 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Concerns\HintsAtMailDriver;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CustomerAddressRequest;
 use App\Http\Requests\CustomerLoginRequest;
-use App\Http\Requests\CustomerProfileRequest;
 use App\Http\Requests\CustomerRegisterRequest;
 use App\Models\Banner;
 use App\Models\Customer;
-use App\Models\CustomerAddress;
-use App\Models\StateRegion;
-use App\Models\Township;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,22 +16,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
+use Laravel\Socialite\Two\User as GoogleUser;
 
 class CustomerAuthController extends Controller
 {
+    use HintsAtMailDriver;
+
+    private const GOOGLE_UNVERIFIED = 'An account with this email already exists. Please login with your password.';
+
     public function show(): View
     {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
         $customer = Auth::guard('customer')->user();
         $orders = collect();
         $addresses = collect();
@@ -57,7 +48,7 @@ class CustomerAuthController extends Controller
             'customer' => $customer,
             'orders' => $orders,
             'addresses' => $addresses,
-            'banner' => $banner,
+            'banner' => Banner::forPage('account'),
         ]);
     }
 
@@ -103,7 +94,7 @@ class CustomerAuthController extends Controller
 
                 return redirect()->route('shop.verification.notice')
                     ->with('success', 'Account created.')
-                    ->with('error', 'We could not send the verification email. Check your mail configuration or try resending.');
+                    ->with('error', 'We could not send the verification email. Please try resending it in a moment.');
             }
         }
 
@@ -130,7 +121,7 @@ class CustomerAuthController extends Controller
         ]);
 
         try {
-            /** @var \Laravel\Socialite\Two\AbstractProvider $provider */
+            /** @var AbstractProvider $provider */
             $provider = Socialite::driver('google');
             $provider->stateless();
             $googleUser = $provider->userFromToken($data['credential']);
@@ -139,6 +130,10 @@ class CustomerAuthController extends Controller
         }
 
         $customer = $this->resolveCustomerFromGoogle($googleUser);
+
+        if (! $customer) {
+            return response()->json(['message' => self::GOOGLE_UNVERIFIED], 422);
+        }
 
         if ($customer->status !== 'active') {
             return response()->json(['message' => 'This account is inactive.'], 403);
@@ -154,7 +149,7 @@ class CustomerAuthController extends Controller
                 report($e);
 
                 return response()->json([
-                    'message' => 'Could not send verification email. Check MAIL_* settings in .env.',
+                    'message' => 'We could not send the verification email. Please try resending it in a moment.',
                     'redirect' => route('shop.verification.notice'),
                 ], 422);
             }
@@ -162,7 +157,6 @@ class CustomerAuthController extends Controller
             return response()->json([
                 'message' => 'Please verify your email address.',
                 'redirect' => route('shop.verification.notice'),
-                'mail_driver_log' => config('mail.default') === 'log',
             ]);
         }
 
@@ -175,7 +169,6 @@ class CustomerAuthController extends Controller
     public function redirectToGoogle(): RedirectResponse
     {
         return Socialite::driver('google')
-            ->stateless()
             ->redirect();
     }
 
@@ -183,7 +176,6 @@ class CustomerAuthController extends Controller
     {
         try {
             $googleUser = Socialite::driver('google')
-                ->stateless()
                 ->user();
         } catch (\Throwable $exception) {
             return redirect()->route('shop.account')
@@ -191,6 +183,11 @@ class CustomerAuthController extends Controller
         }
 
         $customer = $this->resolveCustomerFromGoogle($googleUser);
+
+        if (! $customer) {
+            return redirect()->route('shop.account')
+                ->withErrors(['login' => self::GOOGLE_UNVERIFIED]);
+        }
 
         if ($customer->status !== 'active') {
             return redirect()->route('shop.account')
@@ -208,7 +205,7 @@ class CustomerAuthController extends Controller
 
                 return redirect()->route('shop.verification.notice')
                     ->with('success', 'Please verify your email address.')
-                    ->with('error', 'We could not send the verification email. Check MAIL_* in .env.');
+                    ->with('error', 'We could not send the verification email. Please try resending it in a moment.');
             }
 
             return $this->withMailDriverHint(
@@ -223,19 +220,8 @@ class CustomerAuthController extends Controller
 
     public function verificationNotice(): View
     {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
         return view('shop.verify-email', [
-            'banner' => $banner,
+            'banner' => Banner::forPage('account'),
         ]);
     }
 
@@ -283,7 +269,7 @@ class CustomerAuthController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', 'We could not send the verification email. Check MAIL_MAILER and SMTP settings in .env.');
+            return back()->with('error', 'We could not send the verification email. Please try resending it in a moment.');
         }
 
         $redirect = back()->with('success', 'Verification link sent.');
@@ -291,79 +277,31 @@ class CustomerAuthController extends Controller
         return $this->withMailDriverHint($redirect);
     }
 
-    public function updateProfile(CustomerProfileRequest $request): RedirectResponse
-    {
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            return redirect()->route('shop.account');
-        }
-
-        $data = $request->validated();
-        $emailChanged = $data['email'] !== $customer->email;
-
-        $customer->fill([
-            'name' => $data['name'],
-            'phone' => $data['phone'],
-            'email' => $data['email'],
-        ]);
-
-        if (! empty($data['password'])) {
-            $customer->password = $data['password'];
-        }
-
-        if ($emailChanged) {
-            $customer->email_verified_at = null;
-        }
-
-        $customer->save();
-
-        if ($emailChanged && $customer->email) {
-            try {
-                $customer->sendEmailVerificationNotification();
-            } catch (\Throwable $e) {
-                report($e);
-
-                return back()
-                    ->with('success', 'Profile updated successfully.')
-                    ->with('error', 'We could not send the verification email. Check your mail configuration.');
-            }
-        }
-
-        $redirect = back()->with('success', 'Profile updated successfully.');
-
-        if ($emailChanged && $customer->email) {
-            return $this->withMailDriverHint($redirect);
-        }
-
-        return $redirect;
-    }
-
-    private function resolveCustomerFromGoogle($googleUser): Customer
+    /**
+     * @return Customer|null Null when the Google account may not use the matching local account.
+     */
+    private function resolveCustomerFromGoogle(GoogleUser $googleUser): ?Customer
     {
         $googleId = $googleUser->getId();
         $email = $googleUser->getEmail();
-        $name = $googleUser->getName() ?: $googleUser->getNickname() ?: 'Google User';
         $avatar = $googleUser->getAvatar();
-        $emailVerified = (bool) data_get($googleUser->user, 'email_verified', false);
+        $emailVerified = filter_var(data_get($googleUser->user, 'email_verified', false), FILTER_VALIDATE_BOOLEAN);
 
-        $customer = Customer::query()
-            ->when($googleId, fn ($query) => $query->orWhere('google_id', $googleId))
-            ->when($email, fn ($query) => $query->orWhere('email', $email))
-            ->first();
+        $customer = Customer::query()->where('google_id', $googleId)->first();
+
+        if ($customer) {
+            $customer->update(['google_avatar' => $avatar ?? $customer->google_avatar]);
+
+            return $customer;
+        }
+
+        $customer = $email ? Customer::query()->where('email', $email)->first() : null;
 
         if (! $customer) {
-            $phone = $googleId ? "google-{$googleId}" : 'google-'.Str::random(12);
-
-            while (Customer::query()->where('phone', $phone)->exists()) {
-                $phone = 'google-'.Str::random(16);
-            }
-
             return Customer::create([
-                'name' => $name,
+                'name' => $googleUser->getName() ?: $googleUser->getNickname() ?: 'Google User',
                 'email' => $email,
-                'phone' => $phone,
+                'phone' => "google-{$googleId}",
                 'password' => Str::random(32),
                 'status' => 'active',
                 'google_id' => $googleId,
@@ -372,283 +310,24 @@ class CustomerAuthController extends Controller
             ]);
         }
 
-        $updates = [
-            'name' => $customer->name ?: $name,
+        // Without Google's confirmation, a matching email does not prove ownership.
+        if (! $emailVerified) {
+            return null;
+        }
+
+        if (! $customer->hasVerifiedEmail()) {
+            // Whoever registered this address never proved they own it, so their
+            // password, sessions and remember-me cookies must stop working.
+            $customer->password = Str::random(32);
+            $customer->setRememberToken(Str::random(60));
+            $customer->email_verified_at = now();
+        }
+
+        $customer->fill([
             'google_id' => $customer->google_id ?: $googleId,
             'google_avatar' => $avatar ?? $customer->google_avatar,
-        ];
-
-        if (! $customer->email && $email) {
-            $updates['email'] = $email;
-        }
-
-        if ($emailVerified && ! $customer->email_verified_at) {
-            $updates['email_verified_at'] = now();
-        }
-
-        $customer->fill($updates)->save();
+        ])->save();
 
         return $customer;
-    }
-
-    public function storeAddress(CustomerAddressRequest $request): RedirectResponse
-    {
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            return redirect()->route('shop.account');
-        }
-
-        $data = $request->validated();
-
-        $township = Township::with('stateRegion')->find($data['township_id']);
-        $stateRegion = $township?->stateRegion;
-
-        CustomerAddress::create([
-            'customer_id' => $customer->id,
-            'receiver_name' => $data['receiver_name'],
-            'phone' => $data['phone'],
-            'address' => $data['address'],
-            'state_region_id' => $data['state_region_id'],
-            'township_id' => $data['township_id'],
-            'township' => $township?->name ?? '',
-            'city' => $stateRegion?->name ?? '',
-        ]);
-
-        return back()->with('success', 'Address added successfully.');
-    }
-
-    public function ordersIndex(): View
-    {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            abort(403);
-        }
-
-        $orders = $customer->orders()
-            ->with(['items.productVariant.product'])
-            ->latest()
-            ->get();
-
-        return view('shop.orders.index', [
-            'orders' => $orders,
-            'banner' => $banner,
-        ]);
-    }
-
-    public function orderShow(int $orderId): View
-    {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            abort(403);
-        }
-
-        $order = $customer->orders()
-            ->with(['items.productVariant.product', 'addresses'])
-            ->findOrFail($orderId);
-
-        return view('shop.orders.show', [
-            'order' => $order,
-            'banner' => $banner,
-        ]);
-    }
-
-    public function addresses(): View
-    {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            abort(403);
-        }
-
-        $addresses = $customer->addresses()->with(['stateRegion', 'townshipRelation'])->latest()->get();
-
-        $stateRegions = StateRegion::query()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'code', 'name']);
-
-        return view('shop.account.addresses', [
-            'customer' => $customer,
-            'addresses' => $addresses,
-            'banner' => $banner,
-            'stateRegions' => $stateRegions,
-        ]);
-    }
-
-    public function townships(Request $request): JsonResponse
-    {
-        $stateRegionId = $request->integer('state_region_id');
-
-        $townships = Township::query()
-            ->with('deliveryInfo')
-            ->where('state_region_id', $stateRegionId)
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get()
-            ->map(fn (Township $t) => [
-                'id' => $t->id,
-                'name' => $t->name,
-                'delivery_fees' => (float) ($t->deliveryInfo->delivery_fees ?? 0),
-            ]);
-
-        return response()->json($townships);
-    }
-
-    public function payments(): View
-    {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            abort(403);
-        }
-
-        return view('shop.account.payments', [
-            'customer' => $customer,
-            'banner' => $banner,
-        ]);
-    }
-
-    public function returns(): View
-    {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            abort(403);
-        }
-
-        return view('shop.account.returns', [
-            'customer' => $customer,
-            'banner' => $banner,
-        ]);
-    }
-
-    public function cancellations(): View
-    {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            abort(403);
-        }
-
-        return view('shop.account.cancellations', [
-            'customer' => $customer,
-            'banner' => $banner,
-        ]);
-    }
-
-    public function reviews(): View
-    {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['account', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
-        /** @var Customer|null $customer */
-        $customer = Auth::guard('customer')->user();
-
-        if (! $customer) {
-            abort(403);
-        }
-
-        return view('shop.account.reviews', [
-            'customer' => $customer,
-            'banner' => $banner,
-        ]);
-    }
-
-    /**
-     * When MAIL_MAILER=log, Laravel does not deliver emails to inboxes (only logs them).
-     */
-    private function withMailDriverHint(RedirectResponse $redirect): RedirectResponse
-    {
-        if (config('mail.default') === 'log') {
-            $redirect->with(
-                'warning',
-                'Mail is set to log only (MAIL_MAILER=log): messages are written to storage/logs/laravel.log, not to your inbox. Set MAIL_MAILER=smtp and your SMTP settings in .env to receive real emails.'
-            );
-        }
-
-        return $redirect;
     }
 }

@@ -231,7 +231,6 @@
                 <ul class="nav-menu nav">
                   <li><a href="#">PRIVACY POLICY</a></li>
                   <li><a href="#">TERMS & CONDITIONS</a></li>
-                  {{-- <li><a href="{{ route('pages.about') }}">ABOUT</a></li> --}}
                 </ul>
               </nav>
             </div>

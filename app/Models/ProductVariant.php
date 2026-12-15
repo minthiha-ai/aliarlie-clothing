@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,27 @@ class ProductVariant extends Model
         static::deleted(function (ProductVariant $variant): void {
             $variant->product?->recalculateInstock();
         });
+    }
+
+    /**
+     * Variants a customer can buy: active, in stock, and of an active product.
+     */
+    public function scopePurchasable(Builder $query): void
+    {
+        $query
+            ->where('is_active', true)
+            ->whereHas('product', fn (Builder $query) => $query->where('is_active', true))
+            ->whereHas('stock', fn (Builder $query) => $query->where('quantity', '>', 0));
+    }
+
+    public function availableStock(): int
+    {
+        return max(0, (int) $this->stock?->quantity);
+    }
+
+    public function currentPrice(): float
+    {
+        return (float) ($this->discount_price ?? $this->price);
     }
 
     public function product(): BelongsTo

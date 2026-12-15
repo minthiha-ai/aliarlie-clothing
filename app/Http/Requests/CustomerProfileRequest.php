@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\NotDisposableEmail;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,16 +14,18 @@ class CustomerProfileRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return (bool) $this->user('customer');
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
+        $emailChanged = $this->input('email') !== $this->user('customer')?->email;
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'phone' => [
@@ -35,6 +39,7 @@ class CustomerProfileRequest extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique('customers', 'email')->ignore($this->user('customer')?->id),
+                ...($emailChanged ? [new NotDisposableEmail] : []),
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];

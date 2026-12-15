@@ -13,14 +13,7 @@ class HomeController extends Controller
     {
         $banners = Banner::query()
             ->with('product')
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['home', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
+            ->activeForPage('home')
             ->limit(5)
             ->get();
 

@@ -232,15 +232,6 @@
                                 <i class="lastudioicon-shopping-cart-3"></i>
                               </button>
                             </form>
-                            {{-- <a class="action-quick-view ht-tooltip" data-tippy-content="Quick View" href="javascript:void(0);" title="Quick View">
-                              <i class="lastudioicon-search-zoom-in"></i>
-                            </a>
-                            <a class="action-wishlist ht-tooltip" data-tippy-content="Add to wishlist" href="{{ route('shop.wishlist') }}" title="Add to wishlist">
-                              <i class="lastudioicon-heart-2"></i>
-                            </a>
-                            <a class="action-compare ht-tooltip" data-tippy-content="Add to compare" href="{{ route('shop.compare') }}" title="Add to compare">
-                              <i class="lastudioicon-compare"></i>
-                            </a> --}}
                           </div>
                         </div>
                         <div class="product-info info-style2">
@@ -300,12 +291,6 @@
                                 <input type="hidden" name="quantity" value="1">
                                 <button class="btn-add-cart btn-theme" type="submit">Add to cart</button>
                               </form>
-                              <a class="btn-wishlist" href="{{ route('shop.wishlist') }}">
-                                <i class="lastudioicon-heart-2"></i>
-                              </a>
-                              <a class="btn-compare" href="{{ route('shop.compare') }}">
-                                <i class="lastudioicon-compare"></i>
-                              </a>
                             </div>
                           </div>
                         </div>

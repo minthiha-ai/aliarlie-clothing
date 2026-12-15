@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Models\User;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -33,6 +35,11 @@ class UserForm
                             ->dehydrated(fn (?string $state): bool => filled($state))
                             ->maxLength(255)
                             ->helperText('Leave blank to keep the current password.'),
+                        Toggle::make('is_admin')
+                            ->label('Can access the admin panel')
+                            ->default(true)
+                            ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false)
+                            ->helperText('You cannot remove your own access.'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

@@ -155,7 +155,7 @@
                     <input type="number" name="quantity" title="Quantity" value="1" min="1">
                   </div>
                 </div>
-                <button class="btn-theme btn-black" type="submit" id="add-to-cart-btn" @if ($product->variants->isNotEmpty()) disabled @endif>Add to cart</button>
+                <button class="btn-theme btn-black" type="submit" id="add-to-cart-btn" disabled>Add to cart</button>
               </div>
             </form>
 

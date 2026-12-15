@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Info;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Info>
+ * @extends Factory<Info>
  */
 class InfoFactory extends Factory
 {

@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Models\Order;
 use App\Models\Township;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -34,11 +36,7 @@ class OrderForm
                             ->required()
                             ->maxLength(255)
                             ->placeholder('ORD-2026-0001')
-                            ->default(fn (): string => sprintf(
-                                'ALIAR-%03d-%03d',
-                                random_int(0, 999),
-                                random_int(0, 999)
-                            ))
+                            ->default(fn (): string => Order::generateCode())
                             ->unique(ignoreRecord: true)
                             ->helperText('Auto-generated order reference for tracking.')
                             ->columnSpan(1),
@@ -64,6 +62,17 @@ class OrderForm
                             ->dehydrated(false)
                             ->helperText('Order items subtotal + delivery fees (recalculated on save).')
                             ->columnSpan(1),
+
+                        TextInput::make('contact_email')
+                            ->label('Contact Email')
+                            ->email()
+                            ->maxLength(255)
+                            ->columnSpan(1),
+
+                        Textarea::make('notes')
+                            ->label('Customer Notes')
+                            ->maxLength(2000)
+                            ->columnSpanFull(),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),
@@ -144,7 +153,8 @@ class OrderForm
                         FileUpload::make('payment_proof_photo')
                             ->label('Payment Proof')
                             ->image()
-                            ->disk('public')
+                            ->disk(Order::PROOF_DISK)
+                            ->visibility('private')
                             ->directory('payments/proofs')
                             ->imagePreviewHeight('200')
                             ->imageEditor()

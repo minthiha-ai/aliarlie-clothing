@@ -11,33 +11,12 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
-    public function about(): View
-    {
-        return view('pages.about');
-    }
-
-    public function faq(): View
-    {
-        return view('pages.faq');
-    }
-
     public function contact(): View
     {
-        $banner = Banner::query()
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query
-                    ->whereIn('page', ['contact', 'default'])
-                    ->orWhereNull('page');
-            })
-            ->orderBy('sort_order')
-            ->latest()
-            ->first();
-
         $contactInfo = ContactInfo::query()->first();
 
         return view('pages.contact', [
-            'banner' => $banner,
+            'banner' => Banner::forPage('contact'),
             'contactInfo' => $contactInfo,
         ]);
     }

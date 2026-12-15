@@ -24,21 +24,25 @@ npm run build       # production assets
 
 ## Architecture
 
-**Two separate auth worlds.** Admin staff use the default `User` model via the Filament panel at `/admin` (`app/Providers/Filament/AdminPanelProvider.php`). Shoppers are `Customer` models on a dedicated `customer` guard (`config/auth.php`), handled by `app/Http/Controllers/Auth/CustomerAuthController.php` (email/password, Google OAuth redirect + One Tap via Socialite, email verification using `app/Notifications/CustomerVerifyEmail.php`, and `app/Rules/NotDisposableEmail.php` backed by `config/disposable_domains.php`). Customer routes use `auth:customer`.
+**Two separate auth worlds.** Admin staff are `User` models with `is_admin = true`, using the Filament panel at `/admin`. Shoppers are `Customer` models on the `customer` guard. `Auth/CustomerAuthController` handles login, registration, Google (redirect + One Tap) and email verification; `CustomerAccountController` holds the logged-in account pages. Checkout requires a verified email. `AuthenticateCustomerSession` middleware ends a customer's other sessions when their password changes. Google login links to an existing account by email only when Google reports the email as verified; linking to a never-verified account also resets its password.
 
-**Storefront routes** (`routes/web.php`) are almost all under `/shop` (`shop.*` names), plus `/pages/*`, `/contact`, `/blog`. `/login` just redirects to `shop.account`. Logic is concentrated in `ShopController` (catalog, cart, checkout, stories, collections); `HomeController`, `PageController`, `BlogController` are small.
+**Cart:** `CartService` owns it. The session is the working copy; for logged-in customers it is mirrored to `carts`/`cart_items` and restored by a `Login` event listener in `AppServiceProvider`. `refresh()` re-reads prices, stock and availability and returns whether anything changed; checkout sends the customer back to review when it did. Only variants matching `ProductVariant::purchasable()` can be bought, so a product with no variants cannot be ordered.
 
-**Cart is session-based, not DB-backed** (`session('cart')`, `cart_count`) even though `Cart`/`CartItem` models and tables exist. Stock is checked against `ProductVariant` via `ShopController::availableStock()` on add/update, and `placeOrder` creates the order inside a `DB::transaction` (order, items, addresses, payment info, delivery fees from `DeliveryInfo` by state/township), then clears the session cart. Order codes come from `generateOrderCode()`.
+**Orders and stock:** `OrderService::place()` locks stock rows and creates the order in one transaction. `OrderItem` model events adjust stock and recalculate the order total, so creating items is what decrements stock. `Stock` events recalculate `products.instock`; they listen to `updated` because `increment()`/`decrement()` never fire `saved`. Throw `CheckoutException` for messages customers may see; anything else is reported and shown as a generic error. `stocks.reserved` is unused.
 
-**Catalog model:** `Category` → `Product` → `ProductVariant` (+ `ProductImage`, `Stock`); `Collection` is many-to-many with products (`collection_product`). `Banner`, `Story`, `Info`, `ContactInfo`, `ContactMessage` are CMS-style content managed in the admin. `sort_order` columns exist on categories, banners, products. Location data: `StateRegion` → `Township`, with `DeliveryInfo` pricing.
+**Payment proofs** are private: use `Order::PROOF_DISK` and `Order::paymentProofUrl()` (temporary signed link), never the public disk.
 
-**Filament admin** (`app/Filament/`): one resource folder per model (`Resources/<Name>/` split into `Pages`, `Schemas`, `Tables`, `RelationManagers`), plus `Widgets/OrderStats`, `RecentOrders` and a custom `Dashboard`. Note the dashboard lives in `app/Filament/pages` (lowercase) while the panel's `discoverPages` points at `Filament/Pages`; it's registered explicitly via `->pages([Dashboard::class])`. Custom order views are in `resources/views/filament/orders`.
+**Delivery fees** come from `DeliveryInfo` per township. A township without a row is charged 0 and shown as "to be confirmed" at checkout.
 
-**Views:** `resources/views/layouts/app.blade.php` is the storefront layout; `shop/`, `pages/`, `partials/` (cart, toasts, pagination, preloader) hold the rest. The cart UI is updated via JSON endpoints (`cart.update`, `cart.remove` return `cartPayload`).
+**Content:** `Banner::forPage($page)` picks the active banner for a page. `Banner`, `Story`, `Info`, `ContactInfo` and `ContactMessage` are managed in the admin.
+
+**Filament admin** (`app/Filament/`): one resource folder per model, split into `Pages`, `Schemas`, `Tables`, `RelationManagers`.
+
+**Views:** `layouts/app.blade.php` is the storefront layout. Storefront styling and scripts come from the theme in `public/assets`, not Vite. Cart endpoints return rendered partials that the layout's script swaps in.
 
 ## Tests
 
-Only the stock Pest example tests exist in `tests/Feature` and `tests/Unit`; `tests/Pest.php` is the config.
+Pest feature tests in `tests/Feature` use `RefreshDatabase`. Several factories randomise `is_active`/`status`, so set those explicitly.
 
 ===
 
