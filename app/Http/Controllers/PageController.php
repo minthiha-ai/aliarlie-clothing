@@ -6,11 +6,22 @@ use App\Http\Requests\ContactStoreRequest;
 use App\Models\Banner;
 use App\Models\ContactInfo;
 use App\Models\ContactMessage;
+use App\Models\Page;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    public function show(Page $page): View
+    {
+        abort_unless($page->is_published, 404);
+
+        return view('pages.show', [
+            'page' => $page,
+            'banner' => Banner::forPage('default'),
+        ]);
+    }
+
     public function contact(): View
     {
         $contactInfo = ContactInfo::query()->first();

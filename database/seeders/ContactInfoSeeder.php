@@ -21,10 +21,7 @@ class ContactInfoSeeder extends Seeder
                 'address_2_text' => '8134 Budd Rd Terre Haute, In 3548',
                 'email' => 'info@aliarlie.com',
                 'phone' => '+354-354-4861',
-                'social_facebook' => '#',
-                'social_pinterest' => '#',
-                'social_twitter' => '#',
-                'social_instagram' => '#',
+                'social_facebook' => 'https://www.facebook.com/aliarlieclothing',
             ]
         );
     }

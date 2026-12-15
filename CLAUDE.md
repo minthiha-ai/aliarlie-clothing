@@ -34,7 +34,7 @@ npm run build       # production assets
 
 **Delivery fees** come from `DeliveryInfo` per township. A township without a row is charged 0 and shown as "to be confirmed" at checkout.
 
-**Content:** `Banner::forPage($page)` picks the active banner for a page. `Banner`, `Story`, `Info`, `ContactInfo` and `ContactMessage` are managed in the admin.
+**Content:** `Banner::forPage($page)` picks the active banner for a page. `Banner`, `Story`, `Info`, `ContactInfo` and `ContactMessage` are managed in the admin. Footer links come from published `Page` records (`/pages/{slug}`); the footer and social links are supplied by a view composer in `AppServiceProvider`. Newsletter signups are only stored (`NewsletterSubscriber`); the app sends no newsletters.
 
 **Filament admin** (`app/Filament/`): one resource folder per model, split into `Pages`, `Schemas`, `Tables`, `RelationManagers`.
 

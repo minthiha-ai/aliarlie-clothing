@@ -159,14 +159,13 @@
                     </div>
                   </div>
                 @endif
-                @if ($contactInfo && ($contactInfo->social_facebook || $contactInfo->social_pinterest || $contactInfo->social_twitter || $contactInfo->social_instagram))
+                @if ($contactInfo?->socialLinks())
                   <div class="contact-info-item social-icons-item mb-0 pb-0">
                     <div class="content">
                       <div class="social-widget">
-                        @if ($contactInfo->social_facebook)<a href="{{ $contactInfo->social_facebook }}" target="_blank" rel="noopener noreferrer"><i class="lastudioicon lastudioicon-b-facebook"></i></a>@endif
-                        @if ($contactInfo->social_pinterest)<a href="{{ $contactInfo->social_pinterest }}" target="_blank" rel="noopener noreferrer"><i class="lastudioicon lastudioicon-b-pinterest"></i></a>@endif
-                        @if ($contactInfo->social_twitter)<a href="{{ $contactInfo->social_twitter }}" target="_blank" rel="noopener noreferrer"><i class="lastudioicon lastudioicon-b-twitter"></i></a>@endif
-                        @if ($contactInfo->social_instagram)<a href="{{ $contactInfo->social_instagram }}" target="_blank" rel="noopener noreferrer"><i class="lastudioicon lastudioicon-b-instagram"></i></a>@endif
+                        @foreach ($contactInfo->socialLinks() as $network => $url)
+                          <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($network) }}"><i class="lastudioicon lastudioicon-b-{{ $network }}"></i></a>
+                        @endforeach
                       </div>
                     </div>
                   </div>

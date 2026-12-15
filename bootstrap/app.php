@@ -40,6 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->with('error', "You've sent too many messages. Please wait a minute before trying again.");
             }
 
+            if ($request->routeIs('newsletter.store')) {
+                return redirect()->back()->with('error', 'Too many attempts. Please wait a minute and try again.');
+            }
+
             if ($request->routeIs('shop.account.login', 'shop.account.register', 'shop.auth.google.*')) {
                 return redirect()
                     ->route('shop.account')

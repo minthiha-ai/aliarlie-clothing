@@ -212,9 +212,14 @@
           </div>
           <div class="col-md-8 col-lg-6">
             <div class="newsletter-content-wrap">
-              <form class="newsletter-form" action="#" method="post">
+              <form class="newsletter-form" action="{{ route('newsletter.store') }}" method="post">
                 @csrf
-                <input class="form-control" type="text" id="email" name="email" placeholder="Enter your email address...">
+                <div class="visually-hidden" aria-hidden="true">
+                  <label for="newsletter_website">Leave this blank</label>
+                  <input type="text" id="newsletter_website" name="newsletter_website" tabindex="-1" autocomplete="off">
+                </div>
+                <label for="newsletter_email" class="visually-hidden">Email address</label>
+                <input class="form-control" type="email" id="newsletter_email" name="newsletter_email" placeholder="Enter your email address..." value="{{ old('newsletter_email') }}" maxlength="255" required>
                 <button class="btn btn-theme" type="submit">Subscribe</button>
               </form>
             </div>
@@ -225,12 +230,19 @@
     <div class="footer-main">
       <div class="container">
         <div class="row row-gutter-0">
+          @php
+            $footerLinks = $footerPages
+                ->map(fn ($page) => ['label' => $page->title, 'url' => route('pages.show', $page->slug)])
+                ->push(['label' => 'Contact', 'url' => route('contact')])
+                ->split(2);
+          @endphp
           <div class="col-sm-6 col-md-4">
             <div class="widget-item">
               <nav class="widget-menu-wrap">
                 <ul class="nav-menu nav">
-                  <li><a href="#">PRIVACY POLICY</a></li>
-                  <li><a href="#">TERMS & CONDITIONS</a></li>
+                  @foreach ($footerLinks[0] as $link)
+                    <li><a class="text-uppercase" href="{{ $link['url'] }}">{{ $link['label'] }}</a></li>
+                  @endforeach
                 </ul>
               </nav>
             </div>
@@ -239,9 +251,9 @@
             <div class="widget-item mt-xs-20">
               <nav class="widget-menu-wrap">
                 <ul class="nav-menu nav">
-                  <li><a href="#">SHIPPING INFO</a></li>
-                  {{-- <li><a href="#">RETURNS / EXCHANGES</a></li> --}}
-                  <li><a href="{{ route('contact') }}">CONTACT</a></li>
+                  @foreach ($footerLinks[1] ?? [] as $link)
+                    <li><a class="text-uppercase" href="{{ $link['url'] }}">{{ $link['label'] }}</a></li>
+                  @endforeach
                 </ul>
               </nav>
             </div>
@@ -250,9 +262,9 @@
             <div class="widget-item widget-social-item mt-sm-30 mt-xs-20">
               <span>ON SOCIAL NETWORKS</span>
               <div class="widget-social-icons">
-                <a href="https://www.facebook.com/aliarlieclothing" target="_blank"><i class="lastudioicon lastudioicon-b-facebook"></i></a>
-                <a href="#"><i class="lastudioicon lastudioicon-b-pinterest"></i></a>
-                <a href="#"><i class="lastudioicon lastudioicon-b-twitter"></i></a>
+                @foreach (['facebook' => 'https://www.facebook.com/aliarlieclothing', ...($footerContact?->socialLinks() ?? [])] as $network => $url)
+                  <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($network) }}"><i class="lastudioicon lastudioicon-b-{{ $network }}"></i></a>
+                @endforeach
               </div>
             </div>
           </div>
