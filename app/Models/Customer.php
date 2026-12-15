@@ -32,6 +32,12 @@ class Customer extends Authenticatable implements MustVerifyEmail
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        // Delete orders one by one: a database cascade would skip returning their stock.
+        static::deleting(fn (Customer $customer) => $customer->orders()->get()->each->delete());
+    }
+
     protected function casts(): array
     {
         return [

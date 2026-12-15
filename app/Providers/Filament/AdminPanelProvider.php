@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->databaseTransactions()
             ->brandLogo(asset('assets/img/logo-main.png'))
             ->darkModeBrandLogo(asset('assets/img/logo-light.png'))
             ->brandLogoHeight('2.5rem')

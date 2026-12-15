@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -37,6 +38,61 @@ class Order extends Model
             'total_amount' => 'decimal:2',
             'delivery_fees' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(function (Order $order): void {
+            if (! $order->isDirty('status')) {
+                return;
+            }
+
+            // Read the saved status rather than this instance's copy, so two admins
+            // cancelling the same order cannot return its stock twice.
+            $savedStatus = static::query()->whereKey($order->getKey())->lockForUpdate()->value('status');
+            $wasCancelled = $savedStatus === 'cancelled';
+            $isCancelled = $order->status === 'cancelled';
+
+            if ($isCancelled && ! $wasCancelled) {
+                $order->returnStock();
+            } elseif ($wasCancelled && ! $isCancelled) {
+                $order->takeStock();
+            }
+        });
+
+        // Items are removed by a database cascade, which skips OrderItem's own events.
+        static::deleting(function (Order $order): void {
+            // Cancelled orders already returned their stock; shipped goods have left the shop.
+            if (! in_array($order->status, ['cancelled', 'shipped'], true)) {
+                $order->returnStock();
+            }
+        });
+    }
+
+    /**
+     * Whether there is enough stock to reopen this order after it was cancelled.
+     */
+    public function hasStockToReopen(): bool
+    {
+        return $this->items()
+            ->with('productVariant.stock')
+            ->get()
+            ->groupBy('product_variant_id')
+            ->every(fn (Collection $items): bool => $items->sum('quantity') <= ($items->first()->productVariant?->availableStock() ?? 0));
+    }
+
+    private function returnStock(): void
+    {
+        $this->items()->get()->each(
+            fn (OrderItem $item) => $item->productVariant?->stock?->increment('quantity', $item->quantity)
+        );
+    }
+
+    private function takeStock(): void
+    {
+        $this->items()->get()->each(
+            fn (OrderItem $item) => $item->productVariant?->stock?->decrement('quantity', $item->quantity)
+        );
     }
 
     public static function generateCode(): string

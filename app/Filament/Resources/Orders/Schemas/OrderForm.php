@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Models\Order;
 use App\Models\Township;
+use Closure;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -51,6 +52,12 @@ class OrderForm
                             ])
                             ->default('pending')
                             ->required()
+                            ->helperText('Cancelling returns the items to stock.')
+                            ->rule(fn (?Order $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                                if ($record?->status === 'cancelled' && $value !== 'cancelled' && ! $record->hasStockToReopen()) {
+                                    $fail('There is not enough stock to reopen this order.');
+                                }
+                            })
                             ->columnSpan(1),
 
                         TextInput::make('total_amount')

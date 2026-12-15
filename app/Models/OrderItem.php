@@ -64,8 +64,20 @@ class OrderItem extends Model
         return $this->belongsTo(ProductVariant::class);
     }
 
+    /**
+     * A cancelled order has already given its stock back.
+     */
+    private function holdsStock(): bool
+    {
+        return $this->order?->status !== 'cancelled';
+    }
+
     protected function adjustStockOnCreate(): void
     {
+        if (! $this->holdsStock()) {
+            return;
+        }
+
         $stock = $this->productVariant?->stock;
 
         if ($stock) {
@@ -75,6 +87,10 @@ class OrderItem extends Model
 
     protected function adjustStockOnUpdate(): void
     {
+        if (! $this->holdsStock()) {
+            return;
+        }
+
         $originalVariantId = $this->getOriginal('product_variant_id');
         $originalQuantity = (int) $this->getOriginal('quantity');
 
@@ -96,6 +112,10 @@ class OrderItem extends Model
 
     protected function adjustStockOnDelete(): void
     {
+        if (! $this->holdsStock()) {
+            return;
+        }
+
         $stock = $this->productVariant?->stock;
 
         if ($stock) {
