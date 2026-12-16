@@ -13,7 +13,7 @@
       <p class="mb-6">There is nothing in this collection right now.</p>
       <a class="btn" href="{{ route('shop.index') }}">Shop all</a>
     @else
-      <div class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4">
+      <div class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4" data-cards>
         @foreach ($products as $product)
           <x-product-card :product="$product" />
         @endforeach

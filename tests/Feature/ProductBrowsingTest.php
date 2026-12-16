@@ -90,3 +90,15 @@ test('customers can remove only their own addresses', function () {
 
     expect(CustomerAddress::query()->pluck('id')->all())->toBe([$other->id]);
 });
+
+test('the shop links to its next page, which scrolling loads', function () {
+    Product::factory()->count(14)->create(['is_active' => true]);
+
+    $this->get(route('shop.index', ['sort' => 'latest']))
+        ->assertSee('data-load-more', false)
+        ->assertSee('rel="next"', false)
+        ->assertSee('sort=latest&amp;page=2', false);
+    $this->get(route('shop.index', ['page' => 2]))
+        ->assertSee('data-shown="14"', false)
+        ->assertDontSee('rel="next"', false);
+});

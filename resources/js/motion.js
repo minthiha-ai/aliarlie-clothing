@@ -101,8 +101,8 @@ export function flyToCart(photo) {
 /** Only things below the first screen are hidden, so nothing flashes or stays missing. */
 const isBelowFold = (element) => element.getBoundingClientRect().top > innerHeight * 0.95;
 
-function revealOnScroll() {
-    document.querySelectorAll('[data-unveil]').forEach((frame) => {
+function unveilPhotos(root) {
+    root.querySelectorAll('[data-unveil]').forEach((frame) => {
         if (!isBelowFold(frame)) {
             return;
         }
@@ -126,7 +126,9 @@ function revealOnScroll() {
             { amount: 0.15 },
         );
     });
+}
 
+function revealOnScroll() {
     document.querySelectorAll('[data-reveal]').forEach((element) => {
         if (!isBelowFold(element)) {
             return;
@@ -181,12 +183,14 @@ function moveWithScroll() {
     });
 }
 
-function tiltCards() {
+function tiltCards(root) {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) {
         return;
     }
 
-    document.querySelectorAll('[data-tilt]').forEach((card) => {
+    const cards = root.matches?.('[data-tilt]') ? [root] : root.querySelectorAll('[data-tilt]');
+
+    cards.forEach((card) => {
         const surface = card.querySelector('[data-tilt-surface]');
 
         card.addEventListener('pointermove', (event) => {
@@ -199,6 +203,16 @@ function tiltCards() {
             animate(surface, { rotateX: 0, rotateY: 0 }, { type: 'spring', stiffness: 160, damping: 16 });
         });
     });
+}
+
+/** For cards added after the page loaded. */
+export function animateCards(cards) {
+    if (hasMotion()) {
+        cards.forEach((card) => {
+            unveilPhotos(card);
+            tiltCards(card);
+        });
+    }
 }
 
 /** Where the browser supports it, the tapped photo grows into the product page. */
@@ -218,9 +232,10 @@ function carryPhotoToProduct() {
 }
 
 if (hasMotion()) {
+    unveilPhotos(document);
     revealOnScroll();
     moveWithScroll();
-    tiltCards();
+    tiltCards(document);
     carryPhotoToProduct();
 }
 

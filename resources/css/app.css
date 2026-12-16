@@ -371,6 +371,33 @@
         view-transition-name: product-photo;
     }
 
+    /* The logo's quotation marks open and close while more products load. */
+    .load-more-mark {
+        display: none;
+        height: 0.5em;
+
+        & span {
+            @apply inline-block;
+            animation: quote-open 700ms var(--ease-out) infinite alternate;
+        }
+
+        & span:first-child {
+            --apart: -0.3em;
+        }
+
+        & span:last-child {
+            --apart: 0.3em;
+        }
+    }
+
+    .load-more[data-loading] .load-more-mark {
+        display: block;
+    }
+
+    .load-more[data-auto]:not([data-failed]) [rel='next'] {
+        @apply sr-only focus:not-sr-only focus:inline-flex focus:px-6;
+    }
+
     .menu-line {
         .drawer[open] & {
             animation: line-in 500ms var(--ease-out) backwards;
@@ -386,6 +413,12 @@
 ::view-transition-group(product-photo) {
     animation-duration: 450ms;
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes quote-open {
+    to {
+        transform: translateX(var(--apart));
+    }
 }
 
 @keyframes line-in {
