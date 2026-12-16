@@ -32,7 +32,7 @@ class PageForm
                             ->label('Content')
                             ->toolbarButtons([
                                 ['bold', 'italic', 'underline', 'link'],
-                                ['h2', 'h3', 'bulletList', 'orderedList', 'blockquote'],
+                                ['h2', 'h3', 'bulletList', 'orderedList', 'blockquote', 'table'],
                                 ['undo', 'redo'],
                             ])
                             ->required(fn (Get $get): bool => (bool) $get('is_published'))

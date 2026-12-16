@@ -29,14 +29,12 @@ beforeEach(function () {
     DeliveryInfo::query()->create(['state_region_id' => $region->id, 'township_id' => $this->township->id, 'delivery_fees' => 20]);
 
     $this->checkoutData = [
-        'billing_first_name' => 'Aye',
-        'billing_last_name' => 'Aye',
+        'billing_name' => 'Aye Aye',
         'billing_phone' => '0912345',
         'billing_email' => 'aye@example.com',
         'billing_address_line1' => 'No 1',
         'billing_state_region_id' => $region->id,
         'billing_township_id' => $this->township->id,
-        'billing_country' => 'Myanmar',
         'order_notes' => 'Call first',
         'payment_method' => 'cod',
     ];

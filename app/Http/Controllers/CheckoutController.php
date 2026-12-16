@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\CheckoutException;
 use App\Http\Requests\CheckoutRequest;
-use App\Models\Banner;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\StateRegion;
@@ -43,7 +42,6 @@ class CheckoutController extends Controller
             'cartItems' => $cartItems,
             'subtotal' => $this->cart->subtotal($cartItems),
             'payments' => Payment::query()->availableOnline()->orderBy('name')->get(),
-            'banner' => Banner::forPage('shop'),
             'stateRegions' => StateRegion::query()
                 ->where('is_active', true)
                 ->orderBy('name')

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Banner;
 use App\Models\ProductVariant;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +24,6 @@ class CartController extends Controller
         return view('shop.cart', [
             'cartItems' => $cartItems,
             'subtotal' => $this->cart->subtotal($cartItems),
-            'banner' => Banner::forPage('shop'),
         ]);
     }
 

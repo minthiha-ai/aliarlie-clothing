@@ -1,11 +1,417 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../app/Enums/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Barlow', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bebas Neue', 'Noto Sans Myanmar', 'Arial Narrow', sans-serif;
+
+    --color-ink: #0b0b0b;
+    --color-coal: #1b1b1b;
+    --color-smoke: #f4f4f4;
+    --color-line: #dedede;
+    --color-mute: #646464;
+    --color-fog: #b3b3b3;
+    /* The logo red. Use red-text wherever it has to be read as small text on white. */
+    --color-lie: #ff0000;
+    --color-red-text: #cc0000;
+
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+    html {
+        scroll-padding-top: 80px;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-white text-ink font-sans text-base antialiased;
+    }
+
+    button:not(:disabled),
+    [role='button'],
+    summary,
+    select {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-lie);
+        outline-offset: 2px;
+    }
+
+    dialog::backdrop {
+        background: rgb(0 0 0 / 0.6);
+    }
+
+    body:has(dialog[open]) {
+        overflow: hidden;
+    }
+
+    /* Room for the sticky buy bar, so it never covers the end of the footer. */
+    body:has([data-buy-bar]) {
+        @apply max-lg:pb-20;
+    }
+}
+
+@utility shell {
+    @apply mx-auto w-full max-w-[1440px] px-4 md:px-8;
+}
+
+@layer components {
+    .display {
+        @apply font-display font-normal uppercase leading-[0.95] text-balance;
+    }
+
+    /* Drop and story names wear the quotation marks from the logo. */
+    .quoted::before {
+        content: '\201C';
+        content: '\201C' / '';
+        @apply text-lie mr-[0.08em];
+    }
+
+    .quoted::after {
+        content: '\201D';
+        content: '\201D' / '';
+        @apply text-lie ml-[0.08em];
+    }
+
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink bg-ink px-6 text-center font-semibold text-white transition-[color,background-color,border-color,scale] duration-150 hover:border-coal hover:bg-coal active:scale-[0.97] disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-mute;
+    }
+
+    .btn-ghost {
+        @apply bg-transparent text-ink hover:border-ink hover:bg-smoke;
+    }
+
+    .btn-invert {
+        @apply border-white bg-white text-ink hover:border-fog hover:bg-fog;
+    }
+
+    .btn-small {
+        @apply min-h-11 px-4 text-sm;
+    }
+
+    .link {
+        @apply underline decoration-1 underline-offset-4 transition-colors duration-150 hover:text-red-text;
+    }
+
+    .icon-btn {
+        @apply inline-flex size-11 items-center justify-center transition-colors duration-150 hover:text-red-text;
+    }
+
+    .input {
+        @apply block min-h-12 w-full appearance-none border border-fog bg-white px-3 py-2 text-base text-ink placeholder:text-mute focus:border-ink focus:outline-2 focus:outline-offset-0 focus:outline-ink disabled:bg-smoke disabled:text-mute aria-invalid:border-red-text;
+    }
+
+    select.input {
+        @apply pr-10;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230b0b0b' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+        background-position: right 12px center;
+        background-repeat: no-repeat;
+    }
+
+    .chip {
+        @apply inline-flex min-h-11 shrink-0 items-center border border-line px-4 text-sm whitespace-nowrap font-medium transition-colors duration-150 hover:border-ink aria-[current=true]:border-ink aria-[current=true]:bg-ink aria-[current=true]:text-white;
+    }
+
+    /* Radio buttons drawn as boxes; the real input stays focusable. */
+    .option {
+        @apply relative inline-flex min-h-12 min-w-14 cursor-pointer items-center justify-center border border-fog px-4 font-medium transition-colors duration-150 hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lie;
+    }
+
+    .option.is-out {
+        @apply text-mute line-through;
+    }
+
+    .option.is-out:has(:checked) {
+        @apply bg-mute text-white;
+    }
+
+    .option input,
+    .pay-card input[name='payment_id'] {
+        @apply absolute inset-0 size-full cursor-pointer opacity-0;
+    }
+
+    .pay-card {
+        @apply relative flex cursor-pointer gap-4 border border-fog p-4 transition-colors duration-150 hover:border-ink has-checked:border-ink has-checked:outline-1 has-checked:outline-ink has-focus-visible:outline-2 has-focus-visible:outline-lie;
+    }
+
+    .drawer {
+        @apply fixed m-0 h-dvh max-h-none w-full max-w-md bg-white p-0 text-ink;
+    }
+
+    .drawer[open] {
+        animation: drawer-in 220ms var(--ease-out);
+    }
+
+    .drawer-left {
+        --from: -24px;
+        @apply right-auto left-0;
+    }
+
+    .drawer-right {
+        --from: 24px;
+        @apply right-0 left-auto;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-2 text-sm font-semibold before:size-2 before:rounded-full before:bg-current;
+    }
+
+    .prose-page {
+        @apply max-w-[68ch] leading-relaxed;
+
+        & > * + * {
+            @apply mt-4;
+        }
+
+        & h2 {
+            @apply font-display mt-10 text-3xl uppercase;
+        }
+
+        & table {
+            @apply mt-6 w-full border-collapse text-left tabular-nums;
+        }
+
+        & :is(th, td) {
+            @apply border-b border-line py-3 pr-4;
+        }
+
+        & th {
+            @apply font-semibold;
+        }
+
+        & h3 {
+            @apply mt-6 text-lg font-semibold;
+        }
+
+        & ul {
+            @apply list-disc pl-5;
+        }
+
+        & ol {
+            @apply list-decimal pl-5;
+        }
+
+        & a {
+            @apply underline underline-offset-4;
+        }
+    }
+}
+
+/*
+ * The opening scene. Without motion the drops are plain blocks; with it they share one
+ * pinned screen and resources/js/scene draws the photos, placed over .drop-photo.
+ */
+@layer components {
+    .scene {
+        @apply bg-ink text-white;
+    }
+
+    .scene-canvas,
+    .scene-jumps {
+        display: none;
+    }
+
+    .drop {
+        @apply shell grid content-center gap-6 py-10 lg:grid-cols-2 lg:items-center lg:gap-16;
+    }
+
+    .scene-story .drop {
+        @apply lg:grid-cols-1;
+    }
+
+    .drop-photo {
+        @apply block aspect-square w-full overflow-hidden;
+    }
+
+    .scene-story .drop-photo {
+        @apply -mx-4 aspect-[8/3] w-screen md:-mx-8;
+    }
+
+    .drop-copy {
+        @apply flex flex-col items-start gap-4;
+    }
+
+    .drop-title {
+        font-size: clamp(4rem, 9vw, 9rem);
+        line-height: 0.88;
+    }
+
+    .drop-title-long {
+        font-size: clamp(3rem, 5.6vw, 5.75rem);
+    }
+
+    .motion .scene:not(.is-static) {
+        height: calc(100svh + (var(--stops) - 1) * 130svh + 30svh * min(1, var(--stops) - 1));
+        margin-top: -65px;
+
+        & .scene-stage {
+            @apply sticky top-0 h-svh overflow-hidden;
+        }
+
+        & .scene-canvas {
+            @apply absolute inset-0 block size-full;
+        }
+
+        & .drop {
+            @apply absolute inset-0 max-lg:grid-rows-[1fr_auto] max-lg:content-stretch max-lg:gap-4 max-lg:pt-20 max-lg:pb-8;
+        }
+
+        & .drop-photo {
+            @apply max-lg:mx-auto max-lg:self-center lg:order-last lg:justify-self-end;
+            width: min(100%, 100svh - 360px);
+            transition: opacity 500ms;
+        }
+
+        & .drop-copy > * {
+            transition:
+                opacity 350ms var(--ease-out),
+                translate 600ms var(--ease-out);
+        }
+
+        & .drop:not([data-active]) {
+            pointer-events: none;
+
+            & .drop-copy > *,
+            & .drop-title {
+                opacity: 0;
+                translate: 0 24px;
+            }
+
+            & .drop-photo {
+                visibility: hidden;
+            }
+        }
+
+        & .drop[data-active] .drop-copy > :nth-child(n + 2) {
+            transition-delay: 180ms;
+        }
+
+        &.is-live .drop-photo {
+            opacity: 0;
+        }
+
+        /* Soft shade that keeps the words readable over the rings. */
+        & .drop-copy {
+            @apply relative isolate before:absolute before:-inset-x-8 before:-bottom-6 before:top-2 before:-z-10 before:bg-ink/85 before:blur-xl;
+        }
+
+        & .drop:not([data-active]) .drop-copy::before {
+            opacity: 0;
+        }
+
+        & .scene-jumps {
+            @apply absolute top-1/2 right-0 flex -translate-y-1/2 flex-col;
+        }
+
+        &.scene-story .drop {
+            @apply content-center gap-8 px-0 max-lg:grid-rows-none max-lg:content-center;
+        }
+
+        &.scene-story {
+            @apply max-lg:h-[76svh];
+        }
+
+        &.scene-story .scene-stage {
+            @apply max-lg:h-[76svh] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-32 after:bg-linear-to-t after:from-ink;
+        }
+
+        &.scene-story .drop-photo {
+            @apply mx-0 w-full justify-self-center;
+        }
+    }
+
+    @media (width >= 64rem) {
+        .motion .scene:not(.is-static) .drop-photo {
+            width: min(100%, 78svh);
+        }
+
+        .motion .scene-story:not(.is-static) .drop-photo {
+            width: min(100%, 170svh);
+        }
+    }
+
+    .scene-jump {
+        @apply flex h-11 w-11 items-center justify-end pr-3 after:h-0.5 after:w-3 after:bg-white/50 after:transition-all after:duration-300 aria-[current=true]:after:w-6 aria-[current=true]:after:bg-lie;
+    }
+
+    /* The header floats over the dark scene and turns white after it. */
+    .site-header {
+        @apply border-b border-line bg-white;
+
+        transition:
+            background-color 250ms,
+            border-color 250ms,
+            color 250ms;
+        view-transition-name: site-header;
+    }
+
+    .logo-light {
+        opacity: 0;
+    }
+
+    .motion body:has(.scene:not(.is-static)) .site-header:not([data-solid]) {
+        @apply border-transparent bg-transparent text-white;
+
+        & .logo-dark {
+            opacity: 0;
+        }
+
+        & .logo-light {
+            opacity: 1;
+        }
+    }
+
+    .main-photo {
+        view-transition-name: product-photo;
+    }
+
+    .menu-line {
+        .drawer[open] & {
+            animation: line-in 500ms var(--ease-out) backwards;
+            animation-delay: calc(80ms + sibling-index() * 60ms);
+        }
+    }
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-group(product-photo) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes line-in {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+}
+
+@keyframes drawer-in {
+    from {
+        opacity: 0;
+        transform: translateX(var(--from));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

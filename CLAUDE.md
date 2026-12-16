@@ -38,13 +38,19 @@ npm run build       # production assets
 
 **Payment proofs** are private: use `Order::PROOF_DISK` and `Order::paymentProofUrl()` (temporary signed link), never the public disk.
 
+**Addresses:** checkout collects one delivery address and stores it as both the billing and shipping address of the order.
+
 **Delivery fees** come from `DeliveryInfo` per township. A township without a row is charged 0 and shown as "to be confirmed" at checkout.
 
 **Content:** `Banner::forPage($page)` picks the active banner for a page. `Banner`, `Story`, `Info`, `ContactInfo` and `ContactMessage` are managed in the admin. Footer links come from published `Page` records (`/pages/{slug}`); the footer and social links are supplied by a view composer in `AppServiceProvider`. Newsletter signups are only stored (`NewsletterSubscriber`); the app sends no newsletters.
 
 **Filament admin** (`app/Filament/`): one resource folder per model, split into `Pages`, `Schemas`, `Tables`, `RelationManagers`.
 
-**Views:** `layouts/app.blade.php` is the storefront layout. Storefront styling and scripts come from the theme in `public/assets`, not Vite. Cart endpoints return rendered partials that the layout's script swaps in.
+**Views:** `layouts/app.blade.php` is the storefront layout. Styling and scripts are built by Vite from `resources/css/app.css` (Tailwind 4 plus shared classes such as `btn`, `display`, `quoted`, `shell`) and `resources/js` (plain JavaScript, native `<dialog>` drawers); run `npm run build` after changing classes. `public/assets` holds only logos and images. Use `<x-shop-icon>` for icons, because `x-icon` belongs to Filament, and `<x-photo>`, `<x-money>`, `<x-field>` for the rest. Only classes defined with `@utility` work with variants like `lg:`. Cart endpoints return rendered partials that `resources/js/cart.js` swaps in. Tests run `withoutVite()`.
+
+**Motion and 3D:** `resources/js/scene` (Three.js, loaded only on pages with `[data-scene]`) draws the opening flight on the home and story pages; each photo is placed over its `.drop-photo` box, so CSS controls the layout. `resources/js/motion.js` uses Motion (the plain JavaScript version of Framer Motion) through data attributes: `data-reveal`, `data-unveil`, `data-parallax`, `data-split-title`, `data-drift`, `data-light`, `data-tilt`. Everything depends on the `motion` class set in the layout's head, which is left off for reduced motion, data saving or no WebGL; every page must read well without it. The home stops come from `HomeController::drops()`.
+
+**Product page:** exact stock is never sent to the browser; quantities are capped at 10 with a `low` flag. The `size-guide` page appears on products once published.
 
 ## Tests
 

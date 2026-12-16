@@ -113,9 +113,8 @@ test('placing an order emails the customer and the shop', function () {
     $items = collect([['variant_id' => $this->variant->id, 'name' => 'Tee', 'variant' => 'XL / Black', 'price' => 100, 'quantity' => 1]]);
 
     $placed->place($this->customer, [
-        'billing_first_name' => 'Aye', 'billing_last_name' => 'Aye', 'billing_phone' => '0911', 'billing_email' => 'order@example.com',
-        'billing_address_line1' => 'Street 1', 'billing_state_region_id' => $region->id, 'billing_township_id' => $township->id,
-        'billing_country' => 'Myanmar', 'payment_method' => 'cod',
+        'billing_name' => 'Aye Aye', 'billing_phone' => '0911', 'billing_email' => 'order@example.com',
+        'billing_address_line1' => 'Street 1', 'billing_state_region_id' => $region->id, 'billing_township_id' => $township->id, 'payment_method' => 'cod',
     ], $items, null);
 
     Mail::assertSent(OrderUpdate::class, fn (OrderUpdate $mail): bool => $mail->status === OrderStatus::Pending && $mail->hasTo('order@example.com') && str_contains($mail->render(), 'Latha'));

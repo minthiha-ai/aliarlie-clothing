@@ -17,7 +17,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Shop Routes
 Route::prefix('shop')->name('shop.')->group(function () {
     Route::get('/', [ShopController::class, 'index'])->name('index');
-    Route::get('/product/{id}', [ShopController::class, 'product'])->name('product');
+    Route::get('/product/{id}', [ShopController::class, 'product'])->whereNumber('id')->name('product');
     Route::get('/cart', [CartController::class, 'index'])->name('cart');
     Route::post('/cart', [CartController::class, 'store'])->name('cart.add');
     Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
@@ -57,6 +57,7 @@ Route::prefix('shop')->name('shop.')->group(function () {
         Route::get('/account/addresses', [CustomerAccountController::class, 'addresses'])->name('account.addresses');
         Route::get('/account/townships', [CustomerAccountController::class, 'townships'])->name('account.townships');
         Route::post('/account/addresses', [CustomerAccountController::class, 'storeAddress'])->middleware('throttle:customer-account')->name('account.addresses.store');
+        Route::delete('/account/addresses/{addressId}', [CustomerAccountController::class, 'destroyAddress'])->whereNumber('addressId')->middleware('throttle:customer-account')->name('account.addresses.destroy');
         Route::get('/orders', [CustomerAccountController::class, 'ordersIndex'])->name('orders.index');
         Route::get('/orders/{orderId}', [CustomerAccountController::class, 'orderShow'])->name('orders.show');
         Route::post('/orders/{orderId}/cancel', [CustomerAccountController::class, 'cancelOrder'])

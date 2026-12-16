@@ -6,7 +6,6 @@ use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Concerns\HintsAtMailDriver;
 use App\Http\Requests\CustomerAddressRequest;
 use App\Http\Requests\CustomerProfileRequest;
-use App\Models\Banner;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
 use App\Models\StateRegion;
@@ -94,19 +93,27 @@ class CustomerAccountController extends Controller
         return back()->with('success', 'Address added successfully.');
     }
 
+    public function destroyAddress(int $addressId): RedirectResponse
+    {
+        /** @var Customer $customer */
+        $customer = Auth::guard('customer')->user();
+        $customer->addresses()->findOrFail($addressId)->delete();
+
+        return back()->with('success', 'Address removed.');
+    }
+
     public function ordersIndex(): View
     {
         /** @var Customer $customer */
         $customer = Auth::guard('customer')->user();
 
         $orders = $customer->orders()
-            ->with(['items.productVariant.product'])
+            ->with('items.productVariant.product.images')
             ->latest()
             ->get();
 
         return view('shop.orders.index', [
             'orders' => $orders,
-            'banner' => Banner::forPage('account'),
         ]);
     }
 
@@ -116,12 +123,11 @@ class CustomerAccountController extends Controller
         $customer = Auth::guard('customer')->user();
 
         $order = $customer->orders()
-            ->with(['items.productVariant.product', 'addresses'])
+            ->with(['items.productVariant.product.images', 'addresses'])
             ->findOrFail($orderId);
 
         return view('shop.orders.show', [
             'order' => $order,
-            'banner' => Banner::forPage('account'),
         ]);
     }
 
@@ -154,7 +160,6 @@ class CustomerAccountController extends Controller
         return view('shop.account.addresses', [
             'customer' => $customer,
             'addresses' => $addresses,
-            'banner' => Banner::forPage('account'),
             'stateRegions' => $stateRegions,
         ]);
     }

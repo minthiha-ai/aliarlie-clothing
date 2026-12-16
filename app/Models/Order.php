@@ -140,6 +140,23 @@ class Order extends Model
         };
     }
 
+    /**
+     * The steps a customer follows, as status => label. Cash orders skip the payment step.
+     *
+     * @return array<string, string>
+     */
+    public function progressSteps(): array
+    {
+        $showsPayment = $this->payment_method === 'online_payment' || $this->status === OrderStatus::Paid->value;
+
+        return [
+            OrderStatus::Pending->value => 'Placed',
+            ...($showsPayment ? [OrderStatus::Paid->value => 'Paid'] : []),
+            OrderStatus::Shipped->value => 'On its way',
+            OrderStatus::Delivered->value => 'Delivered',
+        ];
+    }
+
     private function returnStock(): void
     {
         $this->items()->get()->each(

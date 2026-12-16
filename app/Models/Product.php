@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Models\Concerns\BlocksUnsafeDeletion;
 use App\Models\Concerns\LogsAdminActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection as SupportCollection;
 
 class Product extends Model
 {
@@ -71,6 +73,30 @@ class Product extends Model
             ->withPivot('sort_order')
             ->withTimestamps()
             ->orderByPivot('sort_order');
+    }
+
+    /**
+     * Sizes that can be bought now. Load variants.stock first when listing products.
+     *
+     * @return SupportCollection<int, string>
+     */
+    public function availableSizes(): SupportCollection
+    {
+        return ProductVariant::sortSizes(
+            $this->variants
+                ->filter(fn (ProductVariant $variant): bool => $variant->is_active && $variant->availableStock() > 0)
+                ->pluck('size')
+        );
+    }
+
+    /**
+     * Active products with what a product card shows, primary photo first.
+     */
+    public function scopeForListing(Builder $query): void
+    {
+        $query
+            ->where('is_active', true)
+            ->with(['images' => fn (HasMany $query) => $query->orderByDesc('is_primary')->orderBy('id'), 'variants.stock']);
     }
 
     /**

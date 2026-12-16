@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Concerns\HintsAtMailDriver;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerResetPasswordRequest;
-use App\Models\Banner;
 use App\Models\Customer;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +22,7 @@ class CustomerPasswordController extends Controller
 
     public function request(): View
     {
-        return view('shop.password.forgot', ['banner' => Banner::forPage('account')]);
+        return view('shop.password.forgot');
     }
 
     public function email(Request $request): RedirectResponse
@@ -49,7 +48,6 @@ class CustomerPasswordController extends Controller
         return view('shop.password.reset', [
             'token' => $token,
             'email' => $request->string('email')->toString(),
-            'banner' => Banner::forPage('account'),
         ]);
     }
 

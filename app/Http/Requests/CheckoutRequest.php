@@ -24,12 +24,10 @@ class CheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'billing_first_name' => ['required', 'string', 'max:255'],
-            'billing_last_name' => ['required', 'string', 'max:255'],
+            'billing_name' => ['required', 'string', 'max:255'],
             'billing_phone' => ['required', 'string', 'max:50'],
             'billing_email' => ['required', 'email', 'max:255'],
             'billing_address_line1' => ['required', 'string', 'max:255'],
-            'billing_address_line2' => ['nullable', 'string', 'max:255'],
             'billing_state_region_id' => ['required', 'integer', 'exists:state_regions,id'],
             'billing_township_id' => [
                 'required',
@@ -37,18 +35,6 @@ class CheckoutRequest extends FormRequest
                 'exists:townships,id',
                 Rule::exists('townships', 'id')->where('state_region_id', $this->input('billing_state_region_id')),
             ],
-            'billing_postal_code' => ['nullable', 'string', 'max:50'],
-            'billing_country' => ['required', 'string', 'max:100'],
-            'ship_to_different' => ['nullable', 'boolean'],
-            'shipping_first_name' => ['nullable', 'required_if:ship_to_different,1', 'string', 'max:255'],
-            'shipping_last_name' => ['nullable', 'required_if:ship_to_different,1', 'string', 'max:255'],
-            'shipping_phone' => ['nullable', 'required_if:ship_to_different,1', 'string', 'max:50'],
-            'shipping_address_line1' => ['nullable', 'required_if:ship_to_different,1', 'string', 'max:255'],
-            'shipping_address_line2' => ['nullable', 'string', 'max:255'],
-            'shipping_township' => ['nullable', 'required_if:ship_to_different,1', 'string', 'max:255'],
-            'shipping_city' => ['nullable', 'required_if:ship_to_different,1', 'string', 'max:255'],
-            'shipping_postal_code' => ['nullable', 'string', 'max:50'],
-            'shipping_country' => ['nullable', 'string', 'max:100'],
             'order_notes' => ['nullable', 'string', 'max:2000'],
             'payment_method' => ['required', 'in:cod,online_payment'],
             'payment_id' => [
@@ -62,21 +48,13 @@ class CheckoutRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'billing_first_name.required' => 'Please enter your billing first name.',
-            'billing_last_name.required' => 'Please enter your billing last name.',
-            'billing_phone.required' => 'Please enter a billing phone number.',
-            'billing_email.required' => 'Please enter your billing email address.',
-            'billing_email.email' => 'Please enter a valid billing email address.',
-            'billing_address_line1.required' => 'Please enter your billing street address.',
+            'billing_name.required' => 'Please enter the receiver’s name.',
+            'billing_phone.required' => 'Please enter a phone number.',
+            'billing_email.required' => 'Please enter your email address.',
+            'billing_email.email' => 'Please enter a valid email address.',
+            'billing_address_line1.required' => 'Please enter your address.',
             'billing_state_region_id.required' => 'Please select your state / region.',
             'billing_township_id.required' => 'Please select your township.',
-            'billing_country.required' => 'Please select your billing country.',
-            'shipping_first_name.required_if' => 'Please enter the shipping first name.',
-            'shipping_last_name.required_if' => 'Please enter the shipping last name.',
-            'shipping_phone.required_if' => 'Please enter the shipping phone number.',
-            'shipping_address_line1.required_if' => 'Please enter the shipping street address.',
-            'shipping_township.required_if' => 'Please enter the shipping township.',
-            'shipping_city.required_if' => 'Please enter the shipping city.',
             'payment_method.required' => 'Please choose a payment method.',
             'payment_method.in' => 'Please select a valid payment method.',
             'payment_id.required_if' => 'Please select an online payment account.',
@@ -90,19 +68,12 @@ class CheckoutRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'billing_first_name' => 'billing first name',
-            'billing_last_name' => 'billing last name',
-            'billing_phone' => 'billing phone',
-            'billing_email' => 'billing email',
-            'billing_address_line1' => 'billing address',
+            'billing_name' => 'name',
+            'billing_phone' => 'phone',
+            'billing_email' => 'email',
+            'billing_address_line1' => 'address',
             'billing_state_region_id' => 'state / region',
             'billing_township_id' => 'township',
-            'shipping_first_name' => 'shipping first name',
-            'shipping_last_name' => 'shipping last name',
-            'shipping_phone' => 'shipping phone',
-            'shipping_address_line1' => 'shipping address',
-            'shipping_township' => 'shipping township',
-            'shipping_city' => 'shipping city',
         ];
     }
 }

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class ProductVariant extends Model
 {
@@ -62,6 +64,23 @@ class ProductVariant extends Model
             ->where('is_active', true)
             ->whereHas('product', fn (Builder $query) => $query->where('is_active', true))
             ->whereHas('stock', fn (Builder $query) => $query->where('quantity', '>', 0));
+    }
+
+    /**
+     * Clothing order rather than alphabetical; unknown sizes go last.
+     *
+     * @param  Collection<int, string>  $sizes
+     * @return Collection<int, string>
+     */
+    public static function sortSizes(Collection $sizes): Collection
+    {
+        $order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL'];
+
+        return $sizes->filter()->unique()->sortBy(function (string $size) use ($order): string {
+            $position = array_search(Str::upper($size), $order, true);
+
+            return sprintf('%02d %s', $position === false ? 99 : $position, $size);
+        })->values();
     }
 
     public function availableStock(): int

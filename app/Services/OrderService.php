@@ -109,43 +109,30 @@ class OrderService
      */
     private function saveAddresses(Order $order, Customer $customer, array $data, Township $township): void
     {
-        $billing = [
-            'receiver_name' => trim($data['billing_first_name'].' '.$data['billing_last_name']),
+        $address = [
+            'receiver_name' => $data['billing_name'],
             'phone' => $data['billing_phone'],
             'address_line1' => $data['billing_address_line1'],
-            'address_line2' => $data['billing_address_line2'] ?? null,
             'township' => $township->name,
             'city' => $township->stateRegion?->name ?? '',
-            'postal_code' => $data['billing_postal_code'] ?? null,
-            'country' => $data['billing_country'],
+            'country' => 'MM',
         ];
 
-        $shipping = empty($data['ship_to_different']) ? $billing : [
-            'receiver_name' => trim($data['shipping_first_name'].' '.$data['shipping_last_name']),
-            'phone' => $data['shipping_phone'],
-            'address_line1' => $data['shipping_address_line1'],
-            'address_line2' => $data['shipping_address_line2'] ?? null,
-            'township' => $data['shipping_township'],
-            'city' => $data['shipping_city'],
-            'postal_code' => $data['shipping_postal_code'] ?? null,
-            'country' => $data['shipping_country'] ?? $data['billing_country'],
-        ];
-
-        $order->addresses()->create([...$billing, 'type' => 'billing']);
-        $order->addresses()->create([...$shipping, 'type' => 'shipping']);
+        $order->addresses()->create([...$address, 'type' => 'billing']);
+        $order->addresses()->create([...$address, 'type' => 'shipping']);
 
         CustomerAddress::firstOrCreate(
             [
                 'customer_id' => $customer->id,
-                'receiver_name' => $billing['receiver_name'],
-                'phone' => $billing['phone'],
-                'address' => $billing['address_line1'],
+                'receiver_name' => $address['receiver_name'],
+                'phone' => $address['phone'],
+                'address' => $address['address_line1'],
                 'state_region_id' => $data['billing_state_region_id'],
                 'township_id' => $township->id,
             ],
             [
-                'township' => $billing['township'],
-                'city' => $billing['city'],
+                'township' => $address['township'],
+                'city' => $address['city'],
             ]
         );
     }

@@ -86,5 +86,5 @@ test('placeholder social links are hidden and real ones shown', function () {
         ->assertDontSee('href="#"', false)
         ->assertSee('https://www.facebook.com/aliarlieclothing')
         ->assertSee('https://instagram.com/aliarlie')
-        ->assertDontSee('lastudioicon-b-twitter');
+        ->assertDontSee('Twitter');
 });

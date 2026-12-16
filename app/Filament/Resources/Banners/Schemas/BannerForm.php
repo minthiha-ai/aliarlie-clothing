@@ -32,7 +32,6 @@ class BannerForm
                                 'shop' => 'Shop',
                                 'collection' => 'Collection',
                                 'contact' => 'Contact',
-                                'account' => 'Account',
                             ])
                             ->columnSpan(1),
 
@@ -42,7 +41,7 @@ class BannerForm
                             ->searchable()
                             ->preload()
                             ->placeholder('None – no link')
-                            ->helperText('Optional. When set, the banner will link to this product (e.g. on the homepage slider).')
+                            ->helperText('Optional. When set, the banner links to this product. Active home banners whose product is in stock open the home page in 3D, using the product’s main photo.')
                             ->columnSpan(1),
 
                         Toggle::make('is_active')

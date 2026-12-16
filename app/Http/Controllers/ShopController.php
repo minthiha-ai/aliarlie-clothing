@@ -5,148 +5,132 @@ namespace App\Http\Controllers;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Collection;
+use App\Models\Page;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Story;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ShopController extends Controller
 {
-    public function index(Request $request)
+    private const SORTS = [
+        'default' => 'Featured',
+        'latest' => 'Newest',
+        'lowest_price' => 'Price, low to high',
+        'highest_price' => 'Price, high to low',
+    ];
+
+    public function index(Request $request): View
     {
-        $banner = Banner::forPage('shop');
-        $categories = Category::query()
-            ->where('is_active', true)
-            ->withCount(['products' => function ($query) {
-                $query->where('is_active', true);
-            }])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $sort = $request->string('sort')->toString();
+        $sort = array_key_exists($sort, self::SORTS) ? $sort : 'default';
+        $size = $request->string('size')->toString();
+        $search = $request->string('search')->trim()->toString();
 
-        $perPage = (int) $request->input('per_page', 12);
-        if (! in_array($perPage, [12, 15, 30], true)) {
-            $perPage = 12;
-        }
-        $sort = $request->input('sort', 'default');
-        $allowedSorts = ['default', 'latest', 'oldest', 'lowest_price', 'highest_price'];
-        if (! in_array($sort, $allowedSorts, true)) {
-            $sort = 'default';
-        }
-
-        $productsQuery = Product::query()
-            ->where('is_active', true)
-            ->with([
-                'images' => function ($query) {
-                    $query->orderByDesc('is_primary');
-                },
-            ]);
-
-        if ($request->filled('category')) {
-            $productsQuery->where('category_id', $request->input('category'));
-        }
-        if ($request->filled('search')) {
-            $escaped = preg_replace('/[!%_]/', '!$0', $request->string('search')->toString());
-            $term = "%{$escaped}%";
-            $productsQuery->where(function ($query) use ($term): void {
-                $query->whereRaw("name LIKE ? ESCAPE '!'", [$term])
-                    ->orWhereRaw("description LIKE ? ESCAPE '!'", [$term]);
+        $products = Product::query()
+            ->forListing()
+            ->when($request->integer('category'), fn (Builder $query, int $category) => $query->where('category_id', $category))
+            ->when($request->boolean('in_stock'), fn (Builder $query) => $query->where('instock', true))
+            ->when($size !== '', fn (Builder $query) => $query->whereHas(
+                'variants',
+                fn (Builder $query) => $query->purchasable()->where('size', $size)
+            ))
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $term = '%'.preg_replace('/[!%_]/', '!$0', $search).'%';
+                $query->where(fn (Builder $query) => $query
+                    ->whereRaw("name LIKE ? ESCAPE '!'", [$term])
+                    ->orWhereRaw("description LIKE ? ESCAPE '!'", [$term]));
             });
-        }
 
         match ($sort) {
-            'latest' => $productsQuery->latest(),
-            'oldest' => $productsQuery->oldest(),
-            'lowest_price' => $productsQuery->orderByRaw('COALESCE(discount_price, price) asc'),
-            'highest_price' => $productsQuery->orderByRaw('COALESCE(discount_price, price) desc'),
-            default => $productsQuery->orderBy('sort_order')->latest(),
+            'latest' => $products->latest(),
+            'lowest_price' => $products->orderByRaw('COALESCE(discount_price, price) asc'),
+            'highest_price' => $products->orderByRaw('COALESCE(discount_price, price) desc'),
+            default => $products->orderByDesc('instock')->orderBy('sort_order')->latest(),
         };
 
-        $products = $productsQuery->paginate($perPage)->withQueryString();
-
-        return view('shop.index', compact('products', 'banner', 'categories'));
+        return view('shop.index', [
+            // The id keeps pages stable when products tie on price or date.
+            'products' => $products->orderByDesc('id')->paginate(12)->withQueryString(),
+            'banner' => Banner::forPage('shop'),
+            'categories' => Category::query()
+                ->where('is_active', true)
+                ->whereHas('products', fn (Builder $query) => $query->where('is_active', true))
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(),
+            'sizes' => ProductVariant::sortSizes(ProductVariant::query()->purchasable()->distinct()->pluck('size')),
+            'sorts' => self::SORTS,
+            'sort' => $sort,
+            'size' => $size,
+            'search' => $search,
+        ]);
     }
 
-    public function product($id)
+    public function product(int $id): View
     {
-        $banner = Banner::forPage('shop');
-        $product = Product::query()
-            ->where('is_active', true)
-            ->with([
-                'category',
-                'images' => function ($query) {
-                    $query->orderByDesc('is_primary');
-                },
-                'variants' => function ($query) {
-                    $query->where('is_active', true)->with('stock');
-                },
-            ])
-            ->findOrFail($id);
+        $product = Product::query()->forListing()->with('category')->findOrFail($id);
 
         $relatedProducts = Product::query()
-            ->where('is_active', true)
-            ->where('id', '!=', $product->id)
-            ->with([
-                'images' => function ($query) {
-                    $query->orderByDesc('is_primary');
-                },
-            ])
+            ->forListing()
+            ->whereKeyNot($product->id)
+            ->orderByDesc('instock')
+            ->orderByRaw('category_id = ? desc', [$product->category_id])
             ->orderBy('sort_order')
             ->latest()
             ->limit(4)
             ->get();
 
-        return view('shop.product', compact('product', 'relatedProducts', 'banner'));
+        // Two variants can share a size and colour, so the one with more stock is offered.
+        $variants = $product->variants
+            ->where('is_active', true)
+            ->sortByDesc(fn (ProductVariant $variant): int => $variant->availableStock())
+            ->unique(fn (ProductVariant $variant): string => "{$variant->size}|{$variant->color}")
+            ->values();
+
+        return view('shop.product', [
+            'product' => $product,
+            'relatedProducts' => $relatedProducts,
+            'colors' => $variants->sortBy('id')->pluck('color')->unique()->values(),
+            'sizes' => ProductVariant::sortSizes($variants->pluck('size')),
+            'variantOptions' => $variants->map(fn (ProductVariant $variant): array => [
+                'id' => $variant->id,
+                'size' => (string) $variant->size,
+                'color' => (string) $variant->color,
+                'price' => $variant->currentPrice(),
+                // Capped so the page never shows how much stock the shop holds.
+                'max' => min($variant->availableStock(), 10),
+                'low' => $variant->availableStock() > 0 && $variant->availableStock() <= 5,
+            ]),
+            'sizeGuide' => Page::query()->published()->firstWhere('slug', 'size-guide'),
+        ]);
     }
 
-    public function stories()
+    public function stories(): View
     {
-        $banner = Banner::forPage('collection');
-
-        $stories = Story::query()
-            ->orderBy('sort_order')
-            ->latest()
-            ->get();
-
         return view('shop.stories', [
-            'banner' => $banner,
-            'stories' => $stories,
+            'banner' => Banner::forPage('collection'),
+            'stories' => Story::query()->orderBy('sort_order')->latest()->get(),
         ]);
     }
 
-    public function story(Story $story)
+    public function story(Story $story): View
     {
-        $banner = Banner::forPage('collection');
-
-        return view('shop.story', [
-            'banner' => $banner,
-            'story' => $story,
-        ]);
+        return view('shop.story', ['story' => $story]);
     }
 
-    public function collection($slug)
+    public function collection(string $slug): View
     {
-        $banner = Banner::forPage('collection');
-
         $collection = Collection::query()
             ->where('slug', $slug)
             ->where('is_active', true)
-            ->withCount('products')
             ->firstOrFail();
 
-        $products = $collection->products()
-            ->where('is_active', true)
-            ->with([
-                'images' => function ($query) {
-                    $query->orderByDesc('is_primary');
-                },
-                'category',
-            ])
-            ->paginate(12);
-
         return view('shop.collection', [
-            'banner' => $banner,
             'collection' => $collection,
-            'products' => $products,
+            'products' => $collection->products()->forListing()->paginate(12),
         ]);
     }
 }

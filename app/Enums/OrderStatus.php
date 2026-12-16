@@ -28,14 +28,14 @@ enum OrderStatus: string
         return [self::Paid->value, self::Shipped->value, self::Delivered->value];
     }
 
-    /** Bootstrap badge colour used on the storefront. */
-    public function badge(): string
+    /** Text colour used on the storefront. */
+    public function textColor(): string
     {
         return match ($this) {
-            self::Pending => 'warning',
-            self::Paid, self::Delivered => 'success',
-            self::Shipped => 'info',
-            self::Cancelled => 'danger',
+            self::Pending => 'text-amber-700',
+            self::Paid, self::Shipped => 'text-ink',
+            self::Delivered => 'text-green-700',
+            self::Cancelled => 'text-red-text',
         };
     }
 

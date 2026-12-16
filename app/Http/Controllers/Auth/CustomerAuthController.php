@@ -6,7 +6,6 @@ use App\Http\Controllers\Concerns\HintsAtMailDriver;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerLoginRequest;
 use App\Http\Requests\CustomerRegisterRequest;
-use App\Models\Banner;
 use App\Models\Customer;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\JsonResponse;
@@ -48,7 +47,6 @@ class CustomerAuthController extends Controller
             'customer' => $customer,
             'orders' => $orders,
             'addresses' => $addresses,
-            'banner' => Banner::forPage('account'),
         ]);
     }
 
@@ -221,7 +219,6 @@ class CustomerAuthController extends Controller
     public function verificationNotice(): View
     {
         return view('shop.verify-email', [
-            'banner' => Banner::forPage('account'),
         ]);
     }
 
