@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Filament\Forms\ImageUpload;
 use App\Models\Order;
 use App\Models\Township;
 use Closure;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -157,15 +157,13 @@ class OrderForm
                             ->required()
                             ->columnSpan(1),
 
-                        FileUpload::make('payment_proof_photo')
+                        ImageUpload::make('payment_proof_photo')
                             ->label('Payment Proof')
-                            ->image()
                             ->disk(Order::PROOF_DISK)
                             ->visibility('private')
                             ->directory('payments/proofs')
                             ->imagePreviewHeight('200')
                             ->imageEditor()
-                            ->maxSize(2048)
                             ->required()
                             ->helperText('Upload transfer screenshot (max 2MB). Click image above to view full size.')
                             ->columnSpan(1),

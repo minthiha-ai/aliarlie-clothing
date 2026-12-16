@@ -9,6 +9,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rules\Password;
 
 class UserForm
 {
@@ -33,13 +34,19 @@ class UserForm
                             ->password()
                             ->required(fn ($livewire): bool => $livewire instanceof CreateUser)
                             ->dehydrated(fn (?string $state): bool => filled($state))
+                            ->rule(Password::default())
                             ->maxLength(255)
-                            ->helperText('Leave blank to keep the current password.'),
+                            ->helperText('At least 12 characters with letters and numbers. Leave blank to keep the current password.'),
                         Toggle::make('is_admin')
                             ->label('Can access the admin panel')
                             ->default(true)
                             ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false)
                             ->helperText('You cannot remove your own access.'),
+                        Toggle::make('is_owner')
+                            ->label('Owner')
+                            ->default(false)
+                            ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false)
+                            ->helperText('Owners can also delete records, manage admins and payment accounts, and read the activity log.'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

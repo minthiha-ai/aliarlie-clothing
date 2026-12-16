@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateCustomerSession;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [AuthenticateCustomerSession::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -40,7 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->with('error', "You've sent too many messages. Please wait a minute before trying again.");
             }
 
-            if ($request->routeIs('newsletter.store')) {
+            if ($request->routeIs('newsletter.store', 'shop.checkout.store', 'shop.account.profile.update', 'shop.account.addresses.store')) {
                 return redirect()->back()->with('error', 'Too many attempts. Please wait a minute and try again.');
             }
 

@@ -24,7 +24,7 @@ use Illuminate\Database\QueryException;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create(['is_admin' => true]));
+    $this->actingAs(User::factory()->owner()->create());
     $this->variant = ProductVariant::factory()->create(['is_active' => true, 'size' => 'XL', 'color' => 'Black', 'sku' => 'TEE-XL']);
     $this->variant->stock->update(['quantity' => 10]);
     $this->product = $this->variant->product;

@@ -26,7 +26,11 @@ class CustomerProfileRequest extends FormRequest
     {
         $emailChanged = $this->input('email') !== $this->user('customer')?->email;
 
+        // Google accounts have a random password their owner has never seen.
+        $needsCurrentPassword = ! $this->user('customer')?->google_id && ($emailChanged || $this->filled('password'));
+
         return [
+            'current_password' => $needsCurrentPassword ? ['required', 'current_password:customer'] : ['nullable'],
             'name' => ['required', 'string', 'max:255'],
             'phone' => [
                 'required',
@@ -42,6 +46,17 @@ class CustomerProfileRequest extends FormRequest
                 ...($emailChanged ? [new NotDisposableEmail] : []),
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => 'Enter your current password to change your email or password.',
+            'current_password.current_password' => 'Your current password is not correct.',
         ];
     }
 }

@@ -42,4 +42,14 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function owner(): static
+    {
+        return $this->state(['is_admin' => true, 'is_owner' => true]);
+    }
+
+    public function staff(): static
+    {
+        return $this->state(['is_admin' => true, 'is_owner' => false]);
+    }
 }

@@ -12,11 +12,11 @@ use Livewire\Livewire;
 
 test('only admins can open the panel', function () {
     $this->actingAs(User::factory()->create())->get('/admin')->assertForbidden();
-    $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/admin')->assertOk();
+    $this->actingAs(User::factory()->owner()->create())->get('/admin')->assertOk();
 });
 
 test('admin order and product screens work', function () {
-    $this->actingAs(User::factory()->create(['is_admin' => true]));
+    $this->actingAs(User::factory()->owner()->create());
     $order = Order::factory()->create(['payment_method' => 'online_payment', 'payment_proof_photo' => 'payments/proofs/x.jpg']);
     $variant = ProductVariant::factory()->create();
 
@@ -27,10 +27,10 @@ test('admin order and product screens work', function () {
 });
 
 test('an admin can create another admin', function () {
-    $this->actingAs(User::factory()->create(['is_admin' => true]));
+    $this->actingAs(User::factory()->owner()->create());
 
     Livewire::test(CreateUser::class)
-        ->fillForm(['name' => 'B', 'email' => 'b@example.com', 'password' => 'password', 'is_admin' => true])
+        ->fillForm(['name' => 'B', 'email' => 'b@example.com', 'password' => 'long-password-1', 'is_admin' => true])
         ->call('create')
         ->assertHasNoFormErrors();
 

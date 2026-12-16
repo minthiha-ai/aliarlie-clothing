@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsAdminActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Stock extends Model
 {
     use HasFactory;
+    use LogsAdminActivity;
 
     protected $fillable = [
         'product_variant_id',
@@ -30,6 +32,11 @@ class Stock extends Model
         static::created(fn (Stock $stock) => $stock->productVariant?->product?->recalculateInstock());
         static::updated(fn (Stock $stock) => $stock->productVariant?->product?->recalculateInstock());
         static::deleted(fn (Stock $stock) => $stock->productVariant?->product?->recalculateInstock());
+    }
+
+    protected function activityLabel(): ?string
+    {
+        return $this->productVariant?->sku;
     }
 
     public function productVariant(): BelongsTo

@@ -242,6 +242,17 @@
                     <small class="form-text text-muted">Enter your phone number (e.g., +959123456789)</small>
                   </div>
                 </div>
+                @unless ($customer?->google_id)
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label for="profile_current_password" class="form-label">Current password</label>
+                      <input type="password" class="form-control @error('current_password') is-invalid @enderror" id="profile_current_password" name="current_password" autocomplete="current-password" placeholder="Needed to change your email or password">
+                      @error('current_password')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                      @enderror
+                    </div>
+                  </div>
+                @endunless
                 <div class="col-12">
                   <div class="form-group">
                     <label for="profile_password" class="form-label">New password</label>

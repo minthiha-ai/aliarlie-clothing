@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BlocksUnsafeDeletion;
+use App\Models\Concerns\LogsAdminActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class ProductVariant extends Model
 {
     use BlocksUnsafeDeletion, HasFactory;
+    use LogsAdminActivity;
 
     protected $fillable = [
         'product_id',

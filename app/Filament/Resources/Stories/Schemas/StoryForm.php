@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Stories\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\ImageUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -26,14 +26,12 @@ class StoryForm
                             ->label('Description')
                             ->rows(4)
                             ->columnSpanFull(),
-                        FileUpload::make('image')
+                        ImageUpload::make('image')
                             ->label('Image')
-                            ->image()
                             ->disk('public')
                             ->directory('stories')
                             ->imageEditor()
                             ->imagePreviewHeight('200')
-                            ->maxSize(2048)
                             ->columnSpanFull(),
                         TextInput::make('sort_order')
                             ->label('Sort Order')

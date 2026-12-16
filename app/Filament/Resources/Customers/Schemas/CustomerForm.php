@@ -33,6 +33,8 @@ class CustomerForm
                         TextInput::make('email')
                             ->label('Email Address')
                             ->email()
+                            ->unique(ignoreRecord: true)
+                            ->disabled(fn (string $operation): bool => $operation === 'edit' && ! auth()->user()->is_owner)
                             ->maxLength(255)
                             ->placeholder('customer@example.com'),
                     ])
@@ -55,6 +57,7 @@ class CustomerForm
 
                         DateTimePicker::make('email_verified_at')
                             ->label('Email Verified At')
+                            ->disabled(fn (): bool => ! auth()->user()->is_owner)
                             ->helperText('Leave empty if the email has not been verified.'),
                     ])
                     ->columns(2)
@@ -62,11 +65,13 @@ class CustomerForm
 
                 Section::make('Security')
                     ->description('Update customer login credentials if needed.')
+                    ->visible(fn (): bool => auth()->user()->is_owner)
                     ->schema([
                         TextInput::make('password')
                             ->label('Password')
                             ->password()
                             ->revealable()
+                            ->minLength(8)
                             ->helperText('Leave blank to keep the current password.')
                             ->dehydrated(fn ($state) => filled($state)),
                     ])

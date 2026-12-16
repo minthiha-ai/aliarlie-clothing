@@ -103,13 +103,13 @@ test('a customer can register, but not with a disposable email', function () {
 });
 
 test('a customer can update their profile, with or without an email field', function () {
-    $customer = Customer::factory()->create(['email' => 'a@example.com', 'email_verified_at' => now()]);
+    $customer = Customer::factory()->create(['email' => 'a@example.com', 'email_verified_at' => now(), 'status' => 'active', 'password' => 'password']);
     $this->actingAs($customer, 'customer');
 
     $this->post(route('shop.account.profile.update'), ['name' => 'New', 'phone' => '0999', 'email' => 'a@example.com'])
         ->assertSessionHas('success');
     expect($customer->refresh()->name)->toBe('New')->and($customer->hasVerifiedEmail())->toBeTrue();
 
-    $this->post(route('shop.account.profile.update'), ['name' => 'Newer', 'phone' => '0999'])
+    $this->post(route('shop.account.profile.update'), ['name' => 'Newer', 'phone' => '0999', 'current_password' => 'password'])
         ->assertSessionHas('success');
 });

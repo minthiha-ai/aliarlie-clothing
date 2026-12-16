@@ -53,7 +53,7 @@ test('footer pages are linked only once published, with unsafe html removed', fu
 });
 
 test('admins manage pages and subscribers', function () {
-    $this->actingAs(User::factory()->create(['is_admin' => true]));
+    $this->actingAs(User::factory()->owner()->create());
     $subscriber = NewsletterSubscriber::create(['email' => 'a@example.com']);
     $page = Page::first();
 

@@ -60,7 +60,7 @@ test('deleting an order returns stock it still holds', function (string $status,
 })->with([['pending', 3], ['paid', 3], ['cancelled', 3], ['shipped', 0]]);
 
 test('the admin form cancels orders and blocks reopening without stock', function () {
-    $this->actingAs(User::factory()->create(['is_admin' => true]));
+    $this->actingAs(User::factory()->owner()->create());
     $save = fn (string $status) => Livewire::test(EditOrder::class, ['record' => $this->order->id])
         ->fillForm(['status' => $status])
         ->call('save');

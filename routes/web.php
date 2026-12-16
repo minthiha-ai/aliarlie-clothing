@@ -35,7 +35,7 @@ Route::prefix('shop')->name('shop.')->group(function () {
         ->name('auth.google.one-tap');
     Route::middleware(['auth:customer', 'verified:shop.verification.notice'])->group(function () {
         Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
-        Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+        Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     });
     Route::middleware('auth:customer')->group(function () {
         Route::get('/account/verify-email', [CustomerAuthController::class, 'verificationNotice'])
@@ -47,10 +47,11 @@ Route::prefix('shop')->name('shop.')->group(function () {
             ->middleware('throttle:6,1')
             ->name('verification.send');
         Route::post('/account/profile', [CustomerAccountController::class, 'updateProfile'])
+            ->middleware('throttle:customer-account')
             ->name('account.profile.update');
         Route::get('/account/addresses', [CustomerAccountController::class, 'addresses'])->name('account.addresses');
         Route::get('/account/townships', [CustomerAccountController::class, 'townships'])->name('account.townships');
-        Route::post('/account/addresses', [CustomerAccountController::class, 'storeAddress'])->name('account.addresses.store');
+        Route::post('/account/addresses', [CustomerAccountController::class, 'storeAddress'])->middleware('throttle:customer-account')->name('account.addresses.store');
         Route::get('/account/payments', [CustomerAccountController::class, 'payments'])->name('account.payments');
         Route::get('/account/returns', [CustomerAccountController::class, 'returns'])->name('account.returns');
         Route::get('/account/cancellations', [CustomerAccountController::class, 'cancellations'])->name('account.cancellations');

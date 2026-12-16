@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsAdminActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 class Order extends Model
 {
     use HasFactory;
+    use LogsAdminActivity;
 
     /** Payment proofs hold bank details, so they stay off the public disk. */
     public const PROOF_DISK = 'local';
@@ -62,11 +64,30 @@ class Order extends Model
 
         // Items are removed by a database cascade, which skips OrderItem's own events.
         static::deleting(function (Order $order): void {
+            $order->load('items');
+
             // Cancelled orders already returned their stock; shipped goods have left the shop.
             if (! in_array($order->status, ['cancelled', 'shipped'], true)) {
                 $order->returnStock();
             }
         });
+    }
+
+    /**
+     * @return array<string, array{value: mixed}>
+     */
+    protected function activitySnapshot(): array
+    {
+        $items = $this->relationLoaded('items')
+            ? $this->items->map(fn (OrderItem $item): string => "{$item->quantity} × {$item->product_name} ({$item->variantLabel()}) at {$item->price}")->all()
+            : [];
+
+        return [
+            ...collect($this->getAttributes())->only(['customer_id', 'status', 'payment_method', 'delivery_fees', 'total_amount', 'contact_email'])
+                ->map(fn (mixed $value): array => ['value' => $value])
+                ->all(),
+            ...($items === [] ? [] : ['items' => ['value' => implode('; ', $items)]]),
+        ];
     }
 
     /**

@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Banners\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\ImageUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -52,14 +52,12 @@ class BannerForm
                             ->inline(false)
                             ->columnSpan(1),
 
-                        FileUpload::make('image')
+                        ImageUpload::make('image')
                             ->label('Banner Image')
-                            ->image()
                             ->disk('public')
                             ->directory('banners')
                             ->imageEditor()
                             ->imagePreviewHeight('200')
-                            ->maxSize(2048)
                             ->required()
 
                             ->helperText('Recommended size: 1600×600px. JPG or PNG, max 2MB.')

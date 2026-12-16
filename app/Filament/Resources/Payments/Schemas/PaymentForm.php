@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Payments\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\ImageUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -49,14 +49,12 @@ class PaymentForm
                             ->maxLength(255)
                             ->columnSpan(1),
 
-                        FileUpload::make('payment_logo')
+                        ImageUpload::make('payment_logo')
                             ->label('Payment Logo')
-                            ->image()
                             ->disk('public')
                             ->directory('payments')
                             ->imagePreviewHeight('120')
                             ->imageEditor()
-                            ->maxSize(2048)
 
                             ->helperText('Recommended size: square logo, max 2MB (JPG or PNG).')
                             ->columnSpanFull(),

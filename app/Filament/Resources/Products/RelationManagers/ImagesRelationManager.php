@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\RelationManagers;
 
+use App\Filament\Forms\ImageUpload;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -10,7 +11,6 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DissociateAction;
 use Filament\Actions\DissociateBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Fieldset;
@@ -31,14 +31,12 @@ class ImagesRelationManager extends RelationManager
             ->components([
                 Fieldset::make('Image Info')
                     ->schema([
-                        FileUpload::make('image_path')
-                            ->image()
+                        ImageUpload::make('image_path')
                             ->required()
                             ->imageEditor()
                             ->imageCropAspectRatio('1:1')
                             ->disk('public')
                             ->directory('products')
-                            ->maxSize(2048)
 
                             ->helperText('Upload a JPG or PNG (max 2MB).')
                             ->columnSpanFull(),

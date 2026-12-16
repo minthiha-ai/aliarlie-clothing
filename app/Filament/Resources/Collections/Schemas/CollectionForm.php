@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Collections\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Forms\ImageUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -51,14 +51,12 @@ class CollectionForm
                             ->maxLength(1000)
                             ->helperText('Brief description of the collection.')
                             ->columnSpanFull(),
-                        FileUpload::make('image')
+                        ImageUpload::make('image')
                             ->label('Collection Image')
-                            ->image()
                             ->imageEditor()
                             ->imageCropAspectRatio('16:9')
                             ->disk('public')
                             ->directory('collections')
-                            ->maxSize(2048)
                             ->helperText('Upload a JPG or PNG (max 2MB). Recommended: 16:9 aspect ratio.')
                             ->columnSpanFull(),
                         TextInput::make('sort_order')

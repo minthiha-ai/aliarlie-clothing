@@ -30,7 +30,7 @@ test('public pages load', function () {
 });
 
 test('account pages load for a logged-in customer', function () {
-    $this->actingAs(Customer::factory()->create(), 'customer');
+    $this->actingAs(Customer::factory()->create(['status' => 'active']), 'customer');
 
     foreach (['account', 'account.addresses', 'account.payments', 'account.returns', 'account.cancellations', 'account.reviews', 'orders.index', 'verification.notice'] as $name) {
         $this->get(route("shop.{$name}"))->assertOk();

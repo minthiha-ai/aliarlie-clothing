@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BlocksUnsafeDeletion;
+use App\Models\Concerns\LogsAdminActivity;
 use App\Notifications\CustomerVerifyEmail;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -15,6 +16,7 @@ class Customer extends Authenticatable implements MustVerifyEmail
 {
     use BlocksUnsafeDeletion;
     use HasFactory;
+    use LogsAdminActivity;
     use MustVerifyEmailTrait;
     use Notifiable;
 

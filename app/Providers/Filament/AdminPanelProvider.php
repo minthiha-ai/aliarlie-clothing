@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +29,11 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
+            ->multiFactorAuthentication(
+                AppAuthentication::make()->recoverable(),
+                isRequired: $this->app->isProduction(),
+            )
             ->databaseTransactions()
             ->brandLogo(asset('assets/img/logo-main.png'))
             ->darkModeBrandLogo(asset('assets/img/logo-light.png'))
