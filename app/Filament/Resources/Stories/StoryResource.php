@@ -24,6 +24,8 @@ class StoryResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Stories';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop content';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
     protected static ?int $navigationSort = 7;

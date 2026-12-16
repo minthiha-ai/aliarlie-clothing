@@ -24,6 +24,8 @@ class InfoResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Infos';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop content';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInformationCircle;
 
     protected static ?int $navigationSort = 6;

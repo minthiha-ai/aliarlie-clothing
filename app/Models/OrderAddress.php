@@ -23,6 +23,11 @@ class OrderAddress extends Model
         'country',
     ];
 
+    public function oneLine(): string
+    {
+        return collect([$this->address_line1, $this->address_line2, $this->township, $this->city])->filter()->implode(', ');
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

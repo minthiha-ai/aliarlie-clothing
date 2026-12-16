@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Models\Product;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -16,6 +18,13 @@ class ProductForm
     {
         return $schema
             ->components([
+                Callout::make(fn (Product $record): string => "Customers can't buy this yet: ".Str::lcfirst($record->saleProblem() ?? ''))
+                    ->description(fn (Product $record): string => $record->is_active
+                        ? 'Add sizes with stock below, or turn off Active to hide it.'
+                        : 'Turn on Active below to show it.')
+                    ->warning()
+                    ->visible(fn (?Product $record): bool => $record?->saleProblem() !== null)
+                    ->columnSpanFull(),
                 Section::make('Product Info')
                     ->schema([
                         Select::make('category_id')
@@ -27,8 +36,8 @@ class ProductForm
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function (?string $state, callable $set): void {
-                                if (filled($state)) {
+                            ->afterStateUpdated(function (?string $state, callable $set, string $operation): void {
+                                if (filled($state) && $operation === 'create') {
                                     $set('slug', Str::slug($state));
                                 }
                             }),
@@ -52,6 +61,7 @@ class ProductForm
                             ->minValue(0),
                         TextInput::make('discount_price')
                             ->numeric()
+                            ->lt('price')
                             ->prefix('MMK ')
                             ->minValue(0),
                         Toggle::make('is_active')

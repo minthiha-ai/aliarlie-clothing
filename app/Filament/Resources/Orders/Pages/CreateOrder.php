@@ -13,4 +13,10 @@ class CreateOrder extends CreateRecord
     {
         $this->record->recalculateTotalAmount();
     }
+
+    /** Items are added on the edit page. */
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('edit', ['record' => $this->getRecord()]);
+    }
 }

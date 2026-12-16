@@ -84,6 +84,22 @@ class OrderService
     }
 
     /**
+     * @throws CheckoutException When someone else changed the order first.
+     */
+    public function moveTo(Order $order, OrderStatus $status): void
+    {
+        DB::transaction(function () use ($order, $status): void {
+            $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if (! $order->canMoveTo($status)) {
+                throw new CheckoutException("{$order->order_code} has already changed. It is now {$order->status}.");
+            }
+
+            $order->update(['status' => $status->value]);
+        });
+    }
+
+    /**
      * Rows are locked in a fixed order so concurrent checkouts cannot oversell or deadlock.
      */
     private function lockAndCheckStock(Collection $cartItems): void

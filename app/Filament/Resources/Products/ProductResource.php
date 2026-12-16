@@ -24,6 +24,8 @@ class ProductResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     public static function form(Schema $schema): Schema
     {
         return ProductForm::configure($schema);
@@ -37,8 +39,8 @@ class ProductResource extends Resource
     public static function getRelations(): array
     {
         return [
-            ImagesRelationManager::class,
             VariantsRelationManager::class,
+            ImagesRelationManager::class,
         ];
     }
 

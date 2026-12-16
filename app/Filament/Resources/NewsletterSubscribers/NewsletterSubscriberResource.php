@@ -17,6 +17,8 @@ class NewsletterSubscriberResource extends Resource
 {
     protected static ?string $model = NewsletterSubscriber::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Messages';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
     protected static ?int $navigationSort = 11;

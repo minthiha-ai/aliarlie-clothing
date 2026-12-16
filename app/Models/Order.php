@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Models\Concerns\LogsAdminActivity;
 use App\Services\OrderNotifier;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -118,6 +119,27 @@ class Order extends Model
         return $this->status === OrderStatus::Pending->value;
     }
 
+    public function scopeToHandle(Builder $query): void
+    {
+        $query->whereIn('status', OrderStatus::toHandle());
+    }
+
+    /**
+     * Whether the shop can move this order to a status in one click: its next step,
+     * or cancelled while it has not left the shop.
+     */
+    public function canMoveTo(OrderStatus $status): bool
+    {
+        if ($status === OrderStatus::Cancelled) {
+            return in_array($this->status, OrderStatus::toHandle(), true);
+        }
+
+        $steps = array_keys($this->progressSteps());
+        $position = array_search($this->status, $steps, true);
+
+        return $position !== false && ($steps[$position + 1] ?? null) === $status->value;
+    }
+
     /**
      * What the current (or given) status means for the customer.
      */
@@ -208,6 +230,11 @@ class Order extends Model
     public function addresses(): HasMany
     {
         return $this->hasMany(OrderAddress::class);
+    }
+
+    public function deliveryAddress(): ?OrderAddress
+    {
+        return $this->addresses->firstWhere('type', 'shipping') ?? $this->addresses->first();
     }
 
     public function stateRegion(): BelongsTo

@@ -28,6 +28,16 @@ enum OrderStatus: string
         return [self::Paid->value, self::Shipped->value, self::Delivered->value];
     }
 
+    /**
+     * Statuses that still need work from the shop.
+     *
+     * @return list<string>
+     */
+    public static function toHandle(): array
+    {
+        return [self::Pending->value, self::Paid->value];
+    }
+
     /** Text colour used on the storefront. */
     public function textColor(): string
     {
@@ -44,8 +54,8 @@ enum OrderStatus: string
     {
         return match ($this) {
             self::Pending => 'warning',
-            self::Paid => 'primary',
-            self::Shipped => 'info',
+            self::Paid => 'info',
+            self::Shipped => 'gray',
             self::Delivered => 'success',
             self::Cancelled => 'danger',
         };

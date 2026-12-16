@@ -24,6 +24,8 @@ class PageResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Pages';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop content';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static ?int $navigationSort = 8;

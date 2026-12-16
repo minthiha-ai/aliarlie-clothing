@@ -9,7 +9,7 @@ use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
-use App\Filament\Widgets\OrderStats;
+use App\Filament\Widgets\ShopStats;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Order;
@@ -142,5 +142,5 @@ test('revenue counts only paid and shipped orders', function () {
         Order::factory()->create(['status' => $status, 'total_amount' => $total]);
     }
 
-    Livewire::test(OrderStats::class)->assertSee('MMK 1,200.00');
+    Livewire::test(ShopStats::class)->assertSee('MMK 1,200');
 });

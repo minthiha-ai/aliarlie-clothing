@@ -17,7 +17,7 @@ test('only admins can open the panel', function () {
 
 test('admin order and product screens work', function () {
     $this->actingAs(User::factory()->owner()->create());
-    $order = Order::factory()->create(['payment_method' => 'online_payment', 'payment_proof_photo' => 'payments/proofs/x.jpg']);
+    $order = Order::factory()->create(['status' => 'pending', 'payment_method' => 'online_payment', 'payment_proof_photo' => 'payments/proofs/x.jpg']);
     $variant = ProductVariant::factory()->create();
 
     Livewire::test(ListOrders::class)->assertCanSeeTableRecords([$order]);

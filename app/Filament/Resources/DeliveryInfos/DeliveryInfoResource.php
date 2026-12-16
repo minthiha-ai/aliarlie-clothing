@@ -24,6 +24,10 @@ class DeliveryInfoResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    protected static ?string $navigationLabel = 'Delivery fees';
+
+    protected static ?string $modelLabel = 'delivery fee';
+
     public static function form(Schema $schema): Schema
     {
         return DeliveryInfoForm::configure($schema);

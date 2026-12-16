@@ -21,6 +21,8 @@ class ContactInfoResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Contact Info';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop content';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
     protected static ?string $navigationLabel = 'Contact Info';

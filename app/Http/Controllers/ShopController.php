@@ -102,7 +102,7 @@ class ShopController extends Controller
                 'price' => $variant->currentPrice(),
                 // Capped so the page never shows how much stock the shop holds.
                 'max' => min($variant->availableStock(), 10),
-                'low' => $variant->availableStock() > 0 && $variant->availableStock() <= 5,
+                'low' => $variant->availableStock() > 0 && $variant->availableStock() <= ProductVariant::LOW_STOCK,
             ]),
             'sizeGuide' => Page::query()->published()->firstWhere('slug', 'size-guide'),
         ]);

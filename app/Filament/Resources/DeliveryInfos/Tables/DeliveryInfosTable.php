@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\DeliveryInfos\Tables;
 
+use App\Models\DeliveryInfo;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -23,9 +24,11 @@ class DeliveryInfosTable
                     ->label('Township')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('delivery_fees')
-                    ->label('Delivery Fee')
-                    ->formatStateUsing(fn ($state) => $state !== null ? 'MMK '.number_format((float) $state, 2) : '')
+                TextInputColumn::make('delivery_fees')
+                    ->label('Fee (MMK)')
+                    ->type('number')
+                    ->getStateUsing(fn (DeliveryInfo $record): int => (int) $record->delivery_fees)
+                    ->rules(['required', 'numeric', 'min:0', 'max:10000000'])
                     ->sortable(),
             ])
             ->filters([
@@ -35,9 +38,8 @@ class DeliveryInfosTable
                     ->searchable()
                     ->preload(),
             ])
-            ->recordActions([
-                EditAction::make()->modal(),
-            ])
+            ->defaultSort('stateRegion.name')
+            ->paginationPageOptions([25, 50, 100])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

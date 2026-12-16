@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -97,6 +99,60 @@ class Product extends Model
         $query
             ->where('is_active', true)
             ->with(['images' => fn (HasMany $query) => $query->orderByDesc('is_primary')->orderBy('id'), 'variants.stock']);
+    }
+
+    public function scopeActiveButSoldOut(Builder $query): void
+    {
+        $query->where('is_active', true)->where('instock', false);
+    }
+
+    /**
+     * Why customers can't buy this product, or null when they can. Load variants.stock first for lists.
+     */
+    public function saleProblem(): ?string
+    {
+        return match (true) {
+            ! $this->is_active => 'Hidden from the shop',
+            $this->variants->isEmpty() => 'No sizes yet',
+            $this->variants->where('is_active', true)->isEmpty() => 'All sizes turned off',
+            $this->availableSizes()->isEmpty() => 'Sold out',
+            default => null,
+        };
+    }
+
+    /**
+     * Create several sizes of one colour with their stock.
+     *
+     * @param  array<array{size: string, quantity: int|string}>  $sizes
+     */
+    public function addSizes(string $color, float $price, ?float $discountPrice, array $sizes): void
+    {
+        DB::transaction(function () use ($color, $price, $discountPrice, $sizes): void {
+            foreach ($sizes as $row) {
+                $variant = $this->variants()->create([
+                    'sku' => $this->newSku($color, $row['size']),
+                    'size' => trim($row['size']),
+                    'color' => trim($color),
+                    'price' => $price,
+                    'discount_price' => $discountPrice,
+                    'is_active' => true,
+                ]);
+
+                $variant->stock()->create(['quantity' => (int) $row['quantity']]);
+            }
+        });
+    }
+
+    private function newSku(string $color, string $size): string
+    {
+        $base = Str::upper(Str::limit(Str::slug("{$this->id} {$color} {$size}"), 80, ''));
+        $sku = $base;
+
+        for ($number = 2; ProductVariant::query()->where('sku', $sku)->exists(); $number++) {
+            $sku = "{$base}-{$number}";
+        }
+
+        return $sku;
     }
 
     /**

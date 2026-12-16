@@ -18,6 +18,9 @@ class ProductVariant extends Model
     use BlocksUnsafeDeletion, HasFactory;
     use LogsAdminActivity;
 
+    /** This many or fewer left counts as running low, in the shop and the admin. */
+    public const LOW_STOCK = 5;
+
     protected $fillable = [
         'product_id',
         'sku',
@@ -64,6 +67,17 @@ class ProductVariant extends Model
             ->where('is_active', true)
             ->whereHas('product', fn (Builder $query) => $query->where('is_active', true))
             ->whereHas('stock', fn (Builder $query) => $query->where('quantity', '>', 0));
+    }
+
+    /**
+     * Sizes on sale that are sold out or nearly so.
+     */
+    public function scopeLowStock(Builder $query): void
+    {
+        $query
+            ->where('is_active', true)
+            ->whereHas('product', fn (Builder $query) => $query->where('is_active', true))
+            ->whereDoesntHave('stock', fn (Builder $query) => $query->where('quantity', '>', self::LOW_STOCK));
     }
 
     /**
