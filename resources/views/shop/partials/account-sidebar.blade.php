@@ -23,11 +23,6 @@
                         Address Book
                     </a>
                 </li>
-                <li>
-                    <a href="{{ route('shop.account.payments') }}" class="nav-link {{ $currentRoute === 'shop.account.payments' ? 'active' : '' }}">
-                        My Payment Options
-                    </a>
-                </li>
             </ul>
         </div>
         

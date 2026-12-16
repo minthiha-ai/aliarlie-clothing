@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BlocksUnsafeDeletion;
 use App\Models\Concerns\LogsAdminActivity;
+use App\Notifications\CustomerResetPassword;
 use App\Notifications\CustomerVerifyEmail;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -64,6 +65,11 @@ class Customer extends Authenticatable implements MustVerifyEmail
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new CustomerResetPassword($token));
     }
 
     public function sendEmailVerificationNotification(): void

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -12,7 +13,7 @@ class OrderStats extends StatsOverviewWidget
     {
         $totalOrders = Order::query()->count();
         $pendingOrders = Order::query()->where('status', 'pending')->count();
-        $totalRevenue = (float) Order::query()->whereIn('status', ['paid', 'shipped'])->sum('total_amount');
+        $totalRevenue = (float) Order::query()->whereIn('status', OrderStatus::sales())->sum('total_amount');
 
         return [
             Stat::make('Total Orders', number_format($totalOrders))
@@ -20,7 +21,7 @@ class OrderStats extends StatsOverviewWidget
             Stat::make('Pending Orders', number_format($pendingOrders))
                 ->description('Need action'),
             Stat::make('Revenue', 'MMK '.number_format($totalRevenue, 2))
-                ->description('Paid and shipped orders'),
+                ->description('Paid, shipped and delivered orders'),
         ];
     }
 }

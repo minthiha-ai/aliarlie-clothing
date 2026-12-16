@@ -42,7 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->with('error', "You've sent too many messages. Please wait a minute before trying again.");
             }
 
-            if ($request->routeIs('newsletter.store', 'shop.checkout.store', 'shop.account.profile.update', 'shop.account.addresses.store')) {
+            if ($request->routeIs('newsletter.store', 'shop.checkout.store', 'shop.account.profile.update', 'shop.account.addresses.store', 'shop.password.email', 'shop.password.update', 'shop.orders.cancel')) {
                 return redirect()->back()->with('error', 'Too many attempts. Please wait a minute and try again.');
             }
 

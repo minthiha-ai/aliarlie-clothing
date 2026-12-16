@@ -7,14 +7,6 @@
     $bannerImage = $banner?->image
         ? \Illuminate\Support\Facades\Storage::disk('public')->url($banner->image)
         : asset('assets/img/photos/bg-page2.jpg');
-    $orderStatus = strtolower($order->status);
-    $statusMap = [
-        'pending' => 'warning',
-        'paid' => 'success',
-        'shipped' => 'info',
-        'cancelled' => 'danger',
-    ];
-    $orderStatusClass = $statusMap[$orderStatus] ?? 'secondary';
     $billingAddress = $order->addresses->firstWhere('type', 'billing');
     $shippingAddress = $order->addresses->firstWhere('type', 'shipping');
   @endphp
@@ -47,11 +39,18 @@
             <div>
               <h4 class="mb-1">Order {{ $order->order_code }}</h4>
               <p class="text-muted mb-0">Placed on {{ $order->created_at?->format('M d, Y') }}</p>
+              <p class="mt-2 mb-0">{{ $order->statusMessage() }}</p>
             </div>
             <div class="text-end">
-              <span class="badge bg-{{ $orderStatusClass }} text-uppercase">{{ $order->status }}</span>
+              <span class="badge bg-{{ \App\Enums\OrderStatus::from($order->status)->badge() }} text-uppercase">{{ $order->status }}</span>
               <div class="fw-semibold text-dark mt-2">MMK {{ number_format($order->total_amount, 2) }}</div>
               <a href="{{ route('shop.orders.index') }}" class="btn btn-outline-dark btn-sm mt-2">Back to orders</a>
+              @if ($order->canBeCancelledByCustomer())
+                <form method="POST" action="{{ route('shop.orders.cancel', $order->id) }}" class="d-inline" onsubmit="return confirm('Cancel this order? This cannot be undone.')">
+                  @csrf
+                  <button type="submit" class="btn btn-outline-danger btn-sm mt-2">Cancel order</button>
+                </form>
+              @endif
             </div>
           </div>
         </div>
@@ -103,7 +102,7 @@
               </div>
               <div class="d-flex justify-content-between mb-2">
                 <span class="text-muted">Payment</span>
-                <span class="text-uppercase">{{ $order->payment_method ?? 'N/A' }}</span>
+                <span>{{ $order->payment_method === 'online_payment' ? 'Online payment' : 'Cash on delivery' }}</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
                 <span class="text-muted">Delivery</span>

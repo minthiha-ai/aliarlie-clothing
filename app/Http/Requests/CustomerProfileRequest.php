@@ -26,8 +26,7 @@ class CustomerProfileRequest extends FormRequest
     {
         $emailChanged = $this->input('email') !== $this->user('customer')?->email;
 
-        // Google accounts have a random password their owner has never seen.
-        $needsCurrentPassword = ! $this->user('customer')?->google_id && ($emailChanged || $this->filled('password'));
+        $needsCurrentPassword = $emailChanged || $this->filled('password');
 
         return [
             'current_password' => $needsCurrentPassword ? ['required', 'current_password:customer'] : ['nullable'],

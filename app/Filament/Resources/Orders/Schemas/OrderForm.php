@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Enums\OrderStatus;
 use App\Filament\Forms\ImageUpload;
 use App\Models\Order;
 use App\Models\Township;
@@ -44,15 +45,10 @@ class OrderForm
 
                         Select::make('status')
                             ->label('Order Status')
-                            ->options([
-                                'pending' => 'Pending',
-                                'paid' => 'Paid',
-                                'shipped' => 'Shipped',
-                                'cancelled' => 'Cancelled',
-                            ])
+                            ->options(OrderStatus::options())
                             ->default('pending')
                             ->required()
-                            ->helperText('Cancelling returns the items to stock.')
+                            ->helperText('The customer is emailed when this changes. Cancelling returns the items to stock.')
                             ->rule(fn (?Order $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
                                 if ($record?->status === 'cancelled' && $value !== 'cancelled' && ! $record->hasStockToReopen()) {
                                     $fail('There is not enough stock to reopen this order.');

@@ -81,7 +81,7 @@ class CheckoutController extends Controller
             : null;
 
         try {
-            $orders->place(Auth::guard('customer')->user(), $data, $cartItems, $paymentProof);
+            $order = $orders->place(Auth::guard('customer')->user(), $data, $cartItems, $paymentProof);
         } catch (Throwable $exception) {
             if ($paymentProof) {
                 Storage::disk(Order::PROOF_DISK)->delete($paymentProof);
@@ -103,7 +103,7 @@ class CheckoutController extends Controller
         $this->cart->clear();
 
         return redirect()
-            ->route('shop.account')
-            ->with('success', 'Order placed successfully.');
+            ->route('shop.orders.show', $order->id)
+            ->with('success', 'Order placed. We sent the details to your email.');
     }
 }

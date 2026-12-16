@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Widgets\TableWidget;
@@ -26,7 +27,9 @@ class RecentOrders extends TableWidget
                 ->label('Customer')
                 ->searchable(),
             TextColumn::make('status')
-                ->badge(),
+                ->badge()
+                ->formatStateUsing(fn (string $state): string => OrderStatus::from($state)->name)
+                ->color(fn (string $state): string => OrderStatus::from($state)->adminColor()),
             TextColumn::make('total_amount')
                 ->formatStateUsing(fn ($state) => $state !== null ? 'MMK '.number_format((float) $state, 2) : ''),
             TextColumn::make('created_at')

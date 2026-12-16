@@ -54,7 +54,7 @@ test('placing an order records everything and reduces stock', function () {
     $this->get(route('shop.checkout'))->assertOk();
 
     $this->post(route('shop.checkout.store'), $this->checkoutData)
-        ->assertRedirect(route('shop.account'))
+        ->assertRedirect(route('shop.orders.show', Order::sole()->id))
         ->assertSessionHas('cart_count', 0);
 
     $order = Order::sole();
@@ -99,7 +99,7 @@ test('a price change must be reviewed before ordering', function () {
     $this->post(route('shop.checkout.store'), $this->checkoutData)->assertRedirect(route('shop.checkout'));
     expect(Order::count())->toBe(0);
 
-    $this->post(route('shop.checkout.store'), $this->checkoutData)->assertRedirect(route('shop.account'));
+    $this->post(route('shop.checkout.store'), $this->checkoutData)->assertRedirect(route('shop.orders.show', Order::sole()->id));
     expect((float) Order::sole()->total_amount)->toBe(170.0);
 });
 

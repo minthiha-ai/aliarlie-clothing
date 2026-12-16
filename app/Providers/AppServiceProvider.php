@@ -27,6 +27,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -59,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAdminRoles();
 
         Password::defaults(fn (): Password => Password::min(12)->letters()->numbers());
+        Markdown::withSecuredEncoding();
         URL::forceHttps($this->app->isProduction());
 
         View::composer('layouts.app', function ($view): void {
@@ -114,6 +116,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(20)->by('hour|'.$request->user('customer')?->id),
         ]);
         RateLimiter::for('customer-account', fn (Request $request): Limit => Limit::perMinute(10)->by($request->user('customer')?->id));
+        RateLimiter::for('customer-password', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('newsletter', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('customer-register', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('customer-google', fn (Request $request): Limit => Limit::perMinute(20)->by($request->ip()));

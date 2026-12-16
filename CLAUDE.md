@@ -34,6 +34,8 @@ npm run build       # production assets
 
 **Order history:** order items copy the product name, SKU, size and colour when created; show those, not the live product. Models using `BlocksUnsafeDeletion` (`Product`, `ProductVariant`, `Category`, `Customer`) refuse deletion while orders or products depend on them, backed by `restrict` foreign keys. Orders imported from the old server have no items, so never recalculate a total for an order without items.
 
+**Order status and emails:** `OrderStatus` lists the statuses (the column stores plain strings); `Order::statusMessage()` is the customer-facing wording. `Order` events email the customer on every status change except back to pending, and `OrderNotifier` also alerts the shop (`ORDER_ALERT_EMAIL`) about new and customer-cancelled orders. Mail is sent with `defer()` after the response, so no queue worker is needed. Customers can cancel only pending orders, through `OrderService::cancelForCustomer()`.
+
 **Payment proofs** are private: use `Order::PROOF_DISK` and `Order::paymentProofUrl()` (temporary signed link), never the public disk.
 
 **Delivery fees** come from `DeliveryInfo` per township. A township without a row is charged 0 and shown as "to be confirmed" at checkout.

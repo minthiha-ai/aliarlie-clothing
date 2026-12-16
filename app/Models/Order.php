@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use App\Models\Concerns\LogsAdminActivity;
+use App\Services\OrderNotifier;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -62,12 +64,18 @@ class Order extends Model
             }
         });
 
+        static::updated(function (Order $order): void {
+            if ($order->wasChanged('status') && $order->status !== OrderStatus::Pending->value) {
+                app(OrderNotifier::class)->statusChanged($order);
+            }
+        });
+
         // Items are removed by a database cascade, which skips OrderItem's own events.
         static::deleting(function (Order $order): void {
             $order->load('items');
 
             // Cancelled orders already returned their stock; shipped goods have left the shop.
-            if (! in_array($order->status, ['cancelled', 'shipped'], true)) {
+            if (! in_array($order->status, ['cancelled', 'shipped', 'delivered'], true)) {
                 $order->returnStock();
             }
         });
@@ -100,6 +108,36 @@ class Order extends Model
             ->get()
             ->groupBy('product_variant_id')
             ->every(fn (Collection $items): bool => $items->sum('quantity') <= ($items->first()->productVariant?->availableStock() ?? 0));
+    }
+
+    /**
+     * Customers may cancel until the shop has confirmed payment or shipped the order.
+     */
+    public function canBeCancelledByCustomer(): bool
+    {
+        return $this->status === OrderStatus::Pending->value;
+    }
+
+    /**
+     * What the current (or given) status means for the customer.
+     */
+    public function statusMessage(?OrderStatus $status = null): string
+    {
+        $isOnlinePayment = $this->payment_method === 'online_payment';
+
+        return match ($status ?? OrderStatus::from($this->status)) {
+            OrderStatus::Pending => $isOnlinePayment
+                ? 'Thank you for your order. We are checking your payment and will email you once it is confirmed.'
+                : 'Thank you for your order. We are getting it ready, and you pay when it arrives.',
+            OrderStatus::Paid => 'We have received your payment and are getting your order ready.',
+            OrderStatus::Shipped => $isOnlinePayment
+                ? 'Your order has left our shop and is on its way to you.'
+                : 'Your order has left our shop and is on its way to you. Please have your payment ready.',
+            OrderStatus::Delivered => 'Your order has been delivered. We hope you love it.',
+            OrderStatus::Cancelled => $isOnlinePayment
+                ? 'This order has been cancelled. If you have already paid, we will contact you about your refund.'
+                : 'This order has been cancelled. You have nothing to pay.',
+        };
     }
 
     private function returnStock(): void

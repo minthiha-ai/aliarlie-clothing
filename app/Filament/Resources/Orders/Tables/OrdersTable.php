@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Tables;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -41,6 +42,8 @@ class OrdersTable
                     ->sortable(),
                 TextColumn::make('status')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => OrderStatus::from($state)->name)
+                    ->color(fn (string $state): string => OrderStatus::from($state)->adminColor())
                     ->sortable(),
                 TextColumn::make('payment_method')
                     ->badge()
@@ -69,12 +72,7 @@ class OrdersTable
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'paid' => 'Paid',
-                        'shipped' => 'Shipped',
-                        'cancelled' => 'Cancelled',
-                    ]),
+                    ->options(OrderStatus::options()),
                 SelectFilter::make('payment_method')
                     ->options([
                         'cod' => 'COD',

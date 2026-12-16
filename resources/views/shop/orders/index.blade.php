@@ -56,20 +56,10 @@
                 </thead>
                 <tbody>
                   @foreach ($orders as $order)
-                    @php
-                      $orderStatus = strtolower($order->status);
-                      $statusMap = [
-                          'pending' => 'warning',
-                          'paid' => 'success',
-                          'shipped' => 'info',
-                          'cancelled' => 'danger',
-                      ];
-                      $orderStatusClass = $statusMap[$orderStatus] ?? 'secondary';
-                    @endphp
                     <tr>
                       <td class="fw-semibold">{{ $order->order_code }}</td>
                       <td>
-                        <span class="badge bg-{{ $orderStatusClass }} text-uppercase">{{ $order->status }}</span>
+                        <span class="badge bg-{{ \App\Enums\OrderStatus::from($order->status)->badge() }} text-uppercase">{{ $order->status }}</span>
                       </td>
                       <td class="fw-semibold text-dark">MMK {{ number_format($order->total_amount, 2) }}</td>
                       <td class="text-muted">{{ $order->created_at?->format('M d, Y') }}</td>

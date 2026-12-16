@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Concerns\HintsAtMailDriver;
 use App\Http\Requests\CustomerAddressRequest;
 use App\Http\Requests\CustomerProfileRequest;
@@ -10,6 +11,7 @@ use App\Models\Customer;
 use App\Models\CustomerAddress;
 use App\Models\StateRegion;
 use App\Models\Township;
+use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -123,6 +125,20 @@ class CustomerAccountController extends Controller
         ]);
     }
 
+    public function cancelOrder(int $orderId, OrderService $orders): RedirectResponse
+    {
+        /** @var Customer $customer */
+        $customer = Auth::guard('customer')->user();
+
+        try {
+            $orders->cancelForCustomer($customer->orders()->findOrFail($orderId));
+        } catch (CheckoutException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return back()->with('success', 'Your order was cancelled.');
+    }
+
     public function addresses(): View
     {
         /** @var Customer $customer */
@@ -161,33 +177,5 @@ class CustomerAccountController extends Controller
             ]);
 
         return response()->json($townships);
-    }
-
-    public function payments(): View
-    {
-        return $this->accountPage('payments');
-    }
-
-    public function returns(): View
-    {
-        return $this->accountPage('returns');
-    }
-
-    public function cancellations(): View
-    {
-        return $this->accountPage('cancellations');
-    }
-
-    public function reviews(): View
-    {
-        return $this->accountPage('reviews');
-    }
-
-    private function accountPage(string $page): View
-    {
-        return view("shop.account.{$page}", [
-            'customer' => Auth::guard('customer')->user(),
-            'banner' => Banner::forPage('account'),
-        ]);
     }
 }

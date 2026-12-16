@@ -81,12 +81,6 @@
                     <div class="account-profile-info">
                       <p class="account-profile-name mb-2">{{ $customerName }}</p>
                       <p class="account-profile-email mb-3">{{ $maskedEmail }}</p>
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="marketingEmails" {{ old('marketing_emails', true) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="marketingEmails">
-                          Receive marketing emails
-                        </label>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -242,17 +236,16 @@
                     <small class="form-text text-muted">Enter your phone number (e.g., +959123456789)</small>
                   </div>
                 </div>
-                @unless ($customer?->google_id)
-                  <div class="col-12">
-                    <div class="form-group">
-                      <label for="profile_current_password" class="form-label">Current password</label>
-                      <input type="password" class="form-control @error('current_password') is-invalid @enderror" id="profile_current_password" name="current_password" autocomplete="current-password" placeholder="Needed to change your email or password">
-                      @error('current_password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                      @enderror
-                    </div>
+                <div class="col-12">
+                  <div class="form-group">
+                    <label for="profile_current_password" class="form-label">Current password</label>
+                    <input type="password" class="form-control @error('current_password') is-invalid @enderror" id="profile_current_password" name="current_password" autocomplete="current-password" placeholder="Needed to change your email or password">
+                    @error('current_password')
+                      <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <small class="form-text text-muted">Signed up with Google or forgot it? <a href="{{ route('shop.password.request') }}">Set a password by email</a> first.</small>
                   </div>
-                @endunless
+                </div>
                 <div class="col-12">
                   <div class="form-group">
                     <label for="profile_password" class="form-label">New password</label>
@@ -320,9 +313,12 @@
                               </div>
                             </div>
                             <div class="col-md-12">
-                              <div class="form-group">
-                                <input type="checkbox" class="form-check-input" id="remember" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
-                                <label class="form-check-label" for="remember"> Remember me</label>
+                              <div class="form-group d-flex justify-content-between flex-wrap gap-2">
+                                <span>
+                                  <input type="checkbox" class="form-check-input" id="remember" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
+                                  <label class="form-check-label" for="remember"> Remember me</label>
+                                </span>
+                                <a href="{{ route('shop.password.request') }}">Forgot password?</a>
                               </div>
                             </div>
                             <div class="col-md-12">

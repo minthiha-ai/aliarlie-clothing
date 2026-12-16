@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
 use App\Exceptions\CheckoutException;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
+    public function __construct(private readonly OrderNotifier $notifier) {}
+
     /**
      * @param  array<string, mixed>  $data  Validated checkout input.
      * @param  Collection<string, array<string, mixed>>  $cartItems
@@ -56,7 +59,27 @@ class OrderService
                 ]);
             }
 
-            return $order->refresh();
+            $order->refresh();
+            $this->notifier->placed($order);
+
+            return $order;
+        });
+    }
+
+    /**
+     * @throws CheckoutException When the shop has already started on the order.
+     */
+    public function cancelForCustomer(Order $order): void
+    {
+        DB::transaction(function () use ($order): void {
+            $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if (! $order->canBeCancelledByCustomer()) {
+                throw new CheckoutException('This order can no longer be cancelled online. Please contact us.');
+            }
+
+            $order->update(['status' => OrderStatus::Cancelled->value]);
+            $this->notifier->cancelledByCustomer($order);
         });
     }
 
