@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Story;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -69,9 +70,16 @@ class ShopController extends Controller
         ]);
     }
 
-    public function product(int $id): View
+    /**
+     * Only the number in the link counts, so old links and links from before a rename still work.
+     */
+    public function product(Request $request, string $key): View|RedirectResponse
     {
-        $product = Product::query()->forListing()->with('category')->findOrFail($id);
+        $product = Product::query()->forListing()->with('category')->findOrFail((int) $key);
+
+        if ($key !== $product->urlKey()) {
+            return redirect()->to($product->url().($request->getQueryString() ? "?{$request->getQueryString()}" : ''), 301);
+        }
 
         $relatedProducts = Product::query()
             ->forListing()

@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('title', "{$product->name} | AliarLIE Clothing")
+@section('description', $product->shareDescription())
+@section('share-type', 'product')
+@section('canonical', $product->url())
+@if ($product->images->isNotEmpty())
+  @section('share-image', app(\App\Services\PhotoSizes::class)->shareUrl($product->images->first()->image_path))
+@endif
 
 @section('content')
   @php($canBuy = $variantOptions->contains(fn (array $option): bool => $option['max'] > 0))
@@ -10,7 +16,7 @@
       <div data-gallery class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible">
         @forelse ($product->images as $image)
           <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" data-zoom class="aspect-square w-full shrink-0 snap-center overflow-hidden bg-smoke lg:cursor-zoom-in {{ $loop->first ? 'main-photo lg:col-span-2' : '' }}" @if ($loop->first) data-main-photo @endif aria-label="View photo {{ $loop->iteration }} larger">
-            <x-photo :path="$image->image_path" :alt="$loop->first ? $product->name : $product->name.', photo '.$loop->iteration" :eager="$loop->first" />
+            <x-photo :path="$image->image_path" :alt="$loop->first ? $product->name : $product->name.', photo '.$loop->iteration" :eager="$loop->first" :sizes="$loop->first ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, 100vw'" />
           </a>
         @empty
           <div class="aspect-square w-full shrink-0 lg:col-span-2"><x-photo /></div>
@@ -132,5 +138,6 @@
 @endsection
 
 @push('scripts')
+  <script type="application/ld+json">{!! json_encode($product->structuredData(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
   <script type="application/json" id="product-variants">{!! json_encode($variantOptions, JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush

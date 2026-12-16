@@ -98,7 +98,7 @@
       <ul class="divide-y divide-line">
         @foreach ($cartItems as $item)
           <li class="flex gap-3 py-3">
-            <div class="size-16 shrink-0"><x-photo :path="$item['image'] ?? null" /></div>
+            <div class="size-16 shrink-0"><x-photo :path="$item['image'] ?? null" sizes="96px" /></div>
             <div class="min-w-0 grow">
               <p class="leading-snug font-medium">{{ $item['name'] }}</p>
               <p class="text-sm text-mute">{{ $item['variant'] }}, qty {{ $item['quantity'] }}</p>

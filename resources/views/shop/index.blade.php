@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', ($search !== '' ? "Results for {$search}" : 'Shop').' | AliarLIE Clothing')
+@section('description', 'Tees, hoodies, jackets and pants by A Liar Lie. Order online with cash on delivery or online payment across Myanmar.')
+@section('canonical', route('shop.index', array_filter(['category' => request()->integer('category'), 'page' => $products->currentPage() > 1 ? $products->currentPage() : null])))
 
 @section('content')
   @php

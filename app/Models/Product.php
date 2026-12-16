@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BlocksUnsafeDeletion;
 use App\Models\Concerns\LogsAdminActivity;
+use App\Services\PhotoSizes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -75,6 +76,58 @@ class Product extends Model
             ->withPivot('sort_order')
             ->withTimestamps()
             ->orderByPivot('sort_order');
+    }
+
+    public function urlKey(): string
+    {
+        return rtrim("{$this->id}-{$this->slug}", '-');
+    }
+
+    public function url(): string
+    {
+        return route('shop.product', $this->urlKey());
+    }
+
+    /**
+     * One or two sentences for Google and link previews.
+     */
+    public function shareDescription(): string
+    {
+        $description = Str::squish((string) $this->description);
+
+        // Some descriptions lost their letters on the old server and are only question marks.
+        if ($description === '' || str_contains($description, '??')) {
+            $description = 'Streetwear from Yangon by A Liar Lie.';
+        }
+
+        return Str::limit($description, 120).' MMK '.number_format((float) ($this->discount_price ?? $this->price)).'.';
+    }
+
+    /**
+     * Product details for Google, as schema.org data.
+     *
+     * @return array<string, mixed>
+     */
+    public function structuredData(): array
+    {
+        $photos = app(PhotoSizes::class);
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $this->name,
+            'description' => $this->shareDescription(),
+            'image' => $this->images->map(fn (ProductImage $image): string => $photos->shareUrl($image->image_path))->values()->all(),
+            'category' => $this->category?->name,
+            'brand' => ['@type' => 'Brand', 'name' => 'A Liar Lie'],
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => $this->url(),
+                'price' => (float) ($this->discount_price ?? $this->price),
+                'priceCurrency' => 'MMK',
+                'availability' => 'https://schema.org/'.($this->availableSizes()->isEmpty() ? 'OutOfStock' : 'InStock'),
+            ],
+        ]);
     }
 
     /**

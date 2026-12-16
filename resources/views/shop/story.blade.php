@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', "{$story->title} | AliarLIE Clothing")
+@section('description', \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($story->description), 160))
+@section('share-type', 'article')
+@if ($story->image)
+  @section('share-image', app(\App\Services\PhotoSizes::class)->shareUrl($story->image))
+@endif
 
 @section('content')
   <article class="-mb-16 bg-ink text-white md:-mb-24">

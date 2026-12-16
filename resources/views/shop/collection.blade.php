@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', "{$collection->name} | AliarLIE Clothing")
+@section('description', \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($collection->description), 160))
+@section('canonical', route('shop.collection', array_filter(['slug' => $collection->slug, 'page' => $products->currentPage() > 1 ? $products->currentPage() : null])))
+@if ($collection->image)
+  @section('share-image', app(\App\Services\PhotoSizes::class)->shareUrl($collection->image))
+@endif
 
 @section('content')
   <x-page-head :title="$collection->name" :banner="$collection" quoted>

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Stories | AliarLIE Clothing')
+@section('description', 'The stories behind the drops of A Liar Lie, streetwear from Yangon.')
 
 @section('content')
   <div class="-mb-16 bg-ink text-white md:-mb-24">

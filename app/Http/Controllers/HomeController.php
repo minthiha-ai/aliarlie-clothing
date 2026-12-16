@@ -7,15 +7,17 @@ use App\Models\Category;
 use App\Models\Info;
 use App\Models\Product;
 use App\Models\Story;
+use App\Services\PhotoSizes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     private const DROP_LIMIT = 3;
+
+    public function __construct(private readonly PhotoSizes $photos) {}
 
     public function index(): View
     {
@@ -92,7 +94,7 @@ class HomeController extends Controller
             'description' => $banner?->description,
             // Product photos are square and sharper than the wide banners.
             'image' => $photos->first() ?? $banner?->image,
-            'extras' => $photos->slice(1, 2)->map(fn (string $path): string => Storage::disk('public')->url($path))->values()->all(),
+            'extras' => $photos->slice(1, 2)->map(fn (string $path): string => $this->photos->urls($path)[800] ?? $this->photos->url($path))->values()->all(),
             'product' => $product,
         ];
     }

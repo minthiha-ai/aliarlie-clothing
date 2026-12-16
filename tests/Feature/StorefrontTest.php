@@ -17,7 +17,7 @@ test('public pages load', function () {
     foreach ([
         route('home'),
         route('shop.index'),
-        route('shop.product', $product->id),
+        $product->url(),
         route('shop.collection', 'summer'),
         route('shop.stories'),
         route('shop.stories.show', $story),
@@ -40,7 +40,7 @@ test('account pages load for a logged-in customer', function () {
 test('inactive products are hidden', function () {
     $product = Product::factory()->create(['is_active' => false]);
 
-    $this->get(route('shop.product', $product->id))->assertNotFound();
+    $this->get($product->url())->assertNotFound();
 });
 
 test('search treats wildcards literally', function () {

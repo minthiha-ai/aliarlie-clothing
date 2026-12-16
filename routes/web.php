@@ -9,6 +9,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -17,7 +18,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Shop Routes
 Route::prefix('shop')->name('shop.')->group(function () {
     Route::get('/', [ShopController::class, 'index'])->name('index');
-    Route::get('/product/{id}', [ShopController::class, 'product'])->whereNumber('id')->name('product');
+    Route::get('/product/{key}', [ShopController::class, 'product'])->where('key', '[0-9]+(-[^/]*)?')->name('product');
     Route::get('/cart', [CartController::class, 'index'])->name('cart');
     Route::post('/cart', [CartController::class, 'store'])->name('cart.add');
     Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
@@ -74,6 +75,9 @@ Route::prefix('shop')->name('shop.')->group(function () {
     Route::get('/stories/{story}', [ShopController::class, 'story'])->name('stories.show');
     Route::get('/collection/{slug}', [ShopController::class, 'collection'])->name('collection');
 });
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 // Contact
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');

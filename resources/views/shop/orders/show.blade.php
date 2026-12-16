@@ -33,7 +33,7 @@
         <ul class="divide-y divide-line border-y border-line">
           @forelse ($order->items as $item)
             <li class="flex gap-4 py-4">
-              <div class="size-20 shrink-0"><x-photo :path="$item->productVariant?->product?->images->sortByDesc('is_primary')->first()?->image_path" class="text-center text-xs!" /></div>
+              <div class="size-20 shrink-0"><x-photo :path="$item->productVariant?->product?->images->sortByDesc('is_primary')->first()?->image_path" sizes="80px" class="text-center text-xs!" /></div>
               <div class="min-w-0 grow">
                 <p class="font-medium">{{ $item->product_name ?? 'Product' }}</p>
                 <p class="text-sm text-mute">{{ collect([$item->variantLabel(), "qty {$item->quantity}"])->filter()->join(', ') }}</p>

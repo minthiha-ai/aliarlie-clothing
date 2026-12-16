@@ -26,7 +26,7 @@ class EditProduct extends EditRecord
             Action::make('view')
                 ->label('See in shop')
                 ->color('gray')
-                ->url(fn (Product $record): string => route('shop.product', $record))
+                ->url(fn (Product $record): string => $record->url())
                 ->openUrlInNewTab()
                 ->visible(fn (Product $record): bool => $record->is_active),
             DeleteAction::make(),

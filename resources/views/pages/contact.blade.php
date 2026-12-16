@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Contact | AliarLIE Clothing')
+@section('description', 'Contact A Liar Lie about orders, sizes and delivery.')
 
 @section('content')
   <x-page-head title="Contact" :banner="$banner?->page === 'contact' ? $banner : null" />

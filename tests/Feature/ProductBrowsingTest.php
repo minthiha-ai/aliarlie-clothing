@@ -52,7 +52,7 @@ test('unknown filter values do not break the shop', function () {
 test('the product page does not reveal how much stock the shop holds', function () {
     $product = productWithStock('Available Tee', ['M' => 87, 'L' => 3]);
 
-    $this->get(route('shop.product', $product->id))
+    $this->get($product->url())
         ->assertOk()
         ->assertDontSee('"max":87', false)
         ->assertViewHas('variantOptions', fn ($options): bool => $options->pluck('max', 'size')->all() === ['M' => 10, 'L' => 3]
@@ -62,7 +62,7 @@ test('the product page does not reveal how much stock the shop holds', function 
 test('a sold out product cannot be added from its page', function () {
     $product = productWithStock('Gone Tee', ['M' => 0]);
 
-    $this->get(route('shop.product', $product->id))
+    $this->get($product->url())
         ->assertOk()
         ->assertSee('Sold out')
         ->assertDontSee('Add to cart');
@@ -70,11 +70,11 @@ test('a sold out product cannot be added from its page', function () {
 
 test('the size guide appears on products once it is published', function () {
     $product = productWithStock('Available Tee', ['M' => 4]);
-    $this->get(route('shop.product', $product->id))->assertDontSee('Size guide');
+    $this->get($product->url())->assertDontSee('Size guide');
 
     Page::query()->firstWhere('slug', 'size-guide')->update(['is_published' => true, 'body' => '<p>M is 22 inches</p>']);
 
-    $this->get(route('shop.product', $product->id))
+    $this->get($product->url())
         ->assertSee('Size guide')
         ->assertSee('M is 22 inches');
 });

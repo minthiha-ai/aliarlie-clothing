@@ -3,7 +3,7 @@
     @php($button = 'inline-flex size-11 items-center justify-center hover:bg-smoke disabled:text-fog')
     <li class="flex gap-4 py-4">
       <a href="{{ route('shop.product', $item['product_id']) }}" class="size-24 shrink-0 bg-smoke" tabindex="-1" aria-hidden="true">
-        <x-photo :path="$item['image'] ?? null" />
+        <x-photo :path="$item['image'] ?? null" sizes="96px" />
       </a>
       <div class="flex min-w-0 grow flex-col">
         <div class="flex justify-between gap-4">

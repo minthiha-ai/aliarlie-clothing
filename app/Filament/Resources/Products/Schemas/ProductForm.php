@@ -45,7 +45,8 @@ class ProductForm
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->helperText('Lowercase letters, numbers, and hyphens.'),
+                            ->alphaDash()
+                            ->helperText('Shown in the product link. Old links keep working if you change it.'),
                         Textarea::make('description')
                             ->rows(5)
                             ->columnSpanFull(),

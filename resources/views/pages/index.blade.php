@@ -56,7 +56,7 @@
     <section class="shell pt-12 md:pt-20">
       <div class="grid bg-ink text-white md:grid-cols-2" data-reveal>
         @if ($info->image)
-          <div class="aspect-square overflow-hidden" data-parallax><x-photo :path="$info->image" :alt="$info->title ?? ''" /></div>
+          <div class="aspect-square overflow-hidden" data-parallax><x-photo :path="$info->image" :alt="$info->title ?? ''" sizes="(min-width: 768px) 50vw, 100vw" /></div>
         @endif
         <div class="flex flex-col justify-end gap-4 px-4 py-6 md:p-12">
           <h2 class="display text-5xl md:text-8xl"><span data-split-title>{{ $info->title }}</span></h2>

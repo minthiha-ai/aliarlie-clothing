@@ -68,10 +68,10 @@ export async function startScene(section) {
     );
 
     // The first photo has to be there for the opening; the rest can follow.
-    await loadPhoto(photos[0], drops[0].querySelector('[data-drop-photo] img').src);
+    await loadPhoto(photos[0], drops[0].querySelector('[data-drop-photo] img'));
     Promise.all([
-        ...photos.slice(1).map((photo, index) => loadPhoto(photo, drops[index + 1].querySelector('[data-drop-photo] img').src)),
-        ...extras.map((extra) => loadPhoto(extra, extra.url)),
+        ...photos.slice(1).map((photo, index) => loadPhoto(photo, drops[index + 1].querySelector('[data-drop-photo] img'))),
+        ...extras.map((extra) => loadPhoto(extra, { src: extra.url })),
     ]).catch(() => {});
 
     // Took too long: the plain version is already being read, so leave it alone.
@@ -427,9 +427,12 @@ function addExtra(scene, geometry, index, side) {
     return photo;
 }
 
-async function loadPhoto(photo, url) {
+async function loadPhoto(photo, { src, srcset = '', sizes = '' }) {
+    // The same choice of copies as the page's own photo, so nothing is downloaded twice.
     const image = new Image();
-    image.src = url;
+    image.sizes = sizes;
+    image.srcset = srcset;
+    image.src = src;
     await image.decode();
 
     // Full-size uploads are far bigger than the screen needs and stall phones.
