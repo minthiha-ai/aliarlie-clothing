@@ -2,10 +2,12 @@
 
 use App\Http\Middleware\AuthenticateCustomerSession;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\CloudflareAddresses;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -15,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Only Cloudflare and this server may say who the visitor is, so login limits apply per visitor.
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1', ...CloudflareAddresses::RANGES],
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        );
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [AuthenticateCustomerSession::class]);
     })

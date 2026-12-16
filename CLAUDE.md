@@ -56,6 +56,8 @@ npm run build       # production assets
 
 **Product page:** exact stock is never sent to the browser; quantities are capped at 10 with a `low` flag. The `size-guide` page appears on products once published.
 
+**Deployment:** the live site is behind Cloudflare; `bootstrap/app.php` trusts only its addresses (`App\Support\CloudflareAddresses`) for the visitor's IP. Launch, update and undo steps are in `LAUNCH.md`.
+
 ## Tests
 
 Pest feature tests in `tests/Feature` use `RefreshDatabase`. Several factories randomise `is_active`/`status`, so set those explicitly.

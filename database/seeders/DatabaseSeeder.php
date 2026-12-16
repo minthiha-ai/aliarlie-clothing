@@ -19,6 +19,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -29,6 +30,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new RuntimeException('These are sample orders and an admin with a known password. Never add them to the live shop.');
+        }
+
         User::factory()->create([
             'name' => 'Admin',
             'email' => 'admin@gmail.com',
