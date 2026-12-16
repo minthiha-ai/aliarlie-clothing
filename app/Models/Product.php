@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BlocksUnsafeDeletion;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    use HasFactory;
+    use BlocksUnsafeDeletion, HasFactory;
 
     protected $fillable = [
         'category_id',
@@ -20,7 +21,6 @@ class Product extends Model
         'price',
         'discount_price',
         'is_active',
-        'instock',
         'is_featured',
         'sort_order',
     ];
@@ -35,6 +35,17 @@ class Product extends Model
             'is_featured' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public function deletionBlocker(): ?string
+    {
+        $isOrdered = OrderItem::query()
+            ->whereIn('product_variant_id', $this->variants()->select('id'))
+            ->exists();
+
+        return $isOrdered
+            ? "{$this->name} has been ordered, so it can't be deleted. Turn off Active to hide it from the shop."
+            : null;
     }
 
     public function category(): BelongsTo

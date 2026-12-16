@@ -6,8 +6,11 @@ use App\Models\ContactInfo;
 use App\Models\Customer;
 use App\Models\Page;
 use App\Services\CartService;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -31,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureRateLimiting();
+        $this->explainBlockedDeletions();
 
         View::composer('layouts.app', function ($view): void {
             $view->with([
@@ -44,6 +48,21 @@ class AppServiceProvider extends ServiceProvider
                 app(CartService::class)->restoreFor($event->user);
             }
         });
+    }
+
+    /**
+     * Tell admins why a record was kept instead of failing silently.
+     */
+    private function explainBlockedDeletions(): void
+    {
+        DeleteAction::configureUsing(fn (DeleteAction $action) => $action->failureNotificationTitle(
+            fn (Model $record): string => (method_exists($record, 'deletionBlocker') ? $record->deletionBlocker() : null)
+                ?? 'This could not be deleted.'
+        ), isImportant: true);
+
+        DeleteBulkAction::configureUsing(fn (DeleteBulkAction $action) => $action->missingBulkProcessingFailureNotificationMessage(
+            fn (int $failureCount): string => "{$failureCount} kept because orders or products still use them. Turn off Active (or set Inactive) instead."
+        ), isImportant: true);
     }
 
     private function configureRateLimiting(): void

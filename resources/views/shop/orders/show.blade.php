@@ -73,23 +73,20 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach ($order->items as $item)
-                      @php
-                        $variant = $item->productVariant;
-                        $product = $variant?->product;
-                        $variantLabel = collect([$variant?->size, $variant?->color])
-                            ->filter()
-                            ->implode(' / ');
-                      @endphp
+                    @forelse ($order->items as $item)
                       <tr>
                         <td>
-                          <div class="fw-semibold">{{ $product?->name ?? 'Product' }}</div>
+                          <div class="fw-semibold">{{ $item->product_name ?? 'Product' }}</div>
                         </td>
-                        <td class="text-muted">{{ $variantLabel ?: '—' }}</td>
+                        <td class="text-muted">{{ $item->variantLabel() ?: '—' }}</td>
                         <td>{{ $item->quantity }}</td>
                         <td class="text-end fw-semibold">MMK {{ number_format($item->price * $item->quantity, 2) }}</td>
                       </tr>
-                    @endforeach
+                    @empty
+                      <tr>
+                        <td colspan="4" class="text-muted">Item details are not available for this order.</td>
+                      </tr>
+                    @endforelse
                   </tbody>
                 </table>
               </div>

@@ -12,6 +12,12 @@ class OrderItem extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (OrderItem $orderItem): void {
+            if ($orderItem->isDirty('product_variant_id')) {
+                $orderItem->copyProductDetails();
+            }
+        });
+
         static::created(function (OrderItem $orderItem): void {
             $orderItem->adjustStockOnCreate();
         });
@@ -62,6 +68,27 @@ class OrderItem extends Model
     public function productVariant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class);
+    }
+
+    public function variantLabel(): string
+    {
+        return collect([$this->size, $this->color])->filter()->implode(' / ');
+    }
+
+    /**
+     * Keep what was bought on the order itself, so later product edits do not rewrite it.
+     */
+    private function copyProductDetails(): void
+    {
+        $variant = ProductVariant::with(['product', 'stock'])->find($this->product_variant_id);
+
+        $this->setRelation('productVariant', $variant);
+        $this->forceFill([
+            'product_name' => $variant?->product?->name,
+            'sku' => $variant?->sku,
+            'size' => $variant?->size,
+            'color' => $variant?->color,
+        ]);
     }
 
     /**

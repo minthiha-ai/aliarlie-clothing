@@ -75,14 +75,18 @@ class ItemsRelationManager extends RelationManager
     {
         return $table
             ->columns([
-                TextColumn::make('productVariant.sku')
+                TextColumn::make('product_name')
+                    ->label('Product')
+                    ->searchable(),
+
+                TextColumn::make('sku')
                     ->label('SKU')
                     ->searchable(),
 
-                TextColumn::make('productVariant.size')
+                TextColumn::make('size')
                     ->label('Size'),
 
-                TextColumn::make('productVariant.color')
+                TextColumn::make('color')
                     ->label('Color'),
 
                 TextColumn::make('price')

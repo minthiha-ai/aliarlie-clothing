@@ -59,12 +59,6 @@ test('deleting an order returns stock it still holds', function (string $status,
     expect(($this->stock)())->toBe($expected);
 })->with([['pending', 3], ['paid', 3], ['cancelled', 3], ['shipped', 0]]);
 
-test('deleting a customer returns stock held by their orders', function () {
-    $this->order->customer->delete();
-
-    expect(Order::count())->toBe(0)->and(($this->stock)())->toBe(3);
-});
-
 test('the admin form cancels orders and blocks reopening without stock', function () {
     $this->actingAs(User::factory()->create(['is_admin' => true]));
     $save = fn (string $status) => Livewire::test(EditOrder::class, ['record' => $this->order->id])

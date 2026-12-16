@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BlocksUnsafeDeletion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ProductVariant extends Model
 {
-    use HasFactory;
+    use BlocksUnsafeDeletion, HasFactory;
 
     protected $fillable = [
         'product_id',
@@ -41,6 +42,13 @@ class ProductVariant extends Model
         static::deleted(function (ProductVariant $variant): void {
             $variant->product?->recalculateInstock();
         });
+    }
+
+    public function deletionBlocker(): ?string
+    {
+        return $this->orderItems()->exists()
+            ? "{$this->sku} has been ordered, so it can't be deleted. Turn off Active to stop selling it."
+            : null;
     }
 
     /**

@@ -57,9 +57,6 @@ class ProductForm
                         Toggle::make('is_active')
                             ->label('Active')
                             ->default(true),
-                        Toggle::make('instock')
-                            ->label('In Stock')
-                            ->default(true),
                         Toggle::make('is_featured')
                             ->label('Featured')
                             ->default(false),

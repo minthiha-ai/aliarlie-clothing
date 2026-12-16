@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BlocksUnsafeDeletion;
 use App\Notifications\CustomerVerifyEmail;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -12,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
 
 class Customer extends Authenticatable implements MustVerifyEmail
 {
+    use BlocksUnsafeDeletion;
     use HasFactory;
     use MustVerifyEmailTrait;
     use Notifiable;
@@ -32,10 +34,11 @@ class Customer extends Authenticatable implements MustVerifyEmail
         'remember_token',
     ];
 
-    protected static function booted(): void
+    public function deletionBlocker(): ?string
     {
-        // Delete orders one by one: a database cascade would skip returning their stock.
-        static::deleting(fn (Customer $customer) => $customer->orders()->get()->each->delete());
+        return $this->orders()->exists()
+            ? "{$this->name} has orders, so this account can't be deleted. Set its status to Inactive to block logins."
+            : null;
     }
 
     protected function casts(): array

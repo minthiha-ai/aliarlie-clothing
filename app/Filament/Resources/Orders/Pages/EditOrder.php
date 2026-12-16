@@ -23,7 +23,10 @@ class EditOrder extends EditRecord
 
     protected function afterSave(): void
     {
-        $this->record->recalculateTotalAmount();
+        // Old orders whose items were lost keep their recorded total.
+        if ($this->record->items()->exists()) {
+            $this->record->recalculateTotalAmount();
+        }
     }
 
     public function refreshTotalAmount(): void
